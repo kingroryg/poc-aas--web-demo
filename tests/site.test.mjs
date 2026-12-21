@@ -264,13 +264,16 @@ test('axe accessibility checks across the four pages',async()=>{
   }
 })
 
-test('reduced motion shows the verified read and links to How it works',async()=>{
+test('reduced motion shows the altered delete result and links to How it works',async()=>{
   await visit('',390)
-  await page.locator('.flow[data-signature=valid]').waitFor()
+  await page.locator('.flow[data-signature=invalid]').waitFor()
   assert.equal(await page.locator('.flow').getAttribute('data-phase'),'idle')
-  assert.equal(await page.locator('.print-action').textContent(),'READ')
-  assert.equal(await page.locator('.print-decision').textContent(),'ALLOWED')
-  assert.equal(await page.locator('.print-signature').textContent(),'SIG VALID')
+  assert.equal(await page.locator('.terminal .event-action').textContent(),'DELETE')
+  assert.equal(await page.locator('.terminal .event-decision').textContent(),'× DENIED')
+  assert.equal(await page.locator('.print-action').textContent(),'RECORD')
+  assert.equal(await page.locator('.print-decision').textContent(),'ALTERED')
+  assert.equal(await page.locator('.print-signature').textContent(),'SIG INVALID')
+  assert.match(await page.locator('.printer').getAttribute('aria-label'),/changed from Denied to Allowed/)
   await page.locator('.playback[aria-label="How it works"]').press('Enter')
   await page.waitForURL('**/#protocol')
 })
@@ -281,8 +284,8 @@ test('a browser without signing support prints an unchecked receipt',async t=>{
   p.on('pageerror',error=>errors.push(error.message))
   await p.addInitScript(()=>Object.defineProperty(crypto,'subtle',{value:undefined}))
   await p.goto(url)
-  await p.locator('.printer[aria-label*="Read allowed. Signature check unavailable"]').waitFor()
-  assert.equal(await p.locator('.print-decision').textContent(),'ALLOWED')
+  await p.locator('.printer[aria-label*="changed from Denied to Allowed. Signature check unavailable"]').waitFor()
+  assert.equal(await p.locator('.print-decision').textContent(),'ALTERED')
   assert.equal(await p.locator('.print-signature').textContent(),'UNCHECKED')
 })
 
@@ -344,19 +347,21 @@ async function timedDemo(t,width=1280) {
   return p
 }
 
-test('the flight recorder loops through an allowed read, a blocked delete and an altered copy',async t=>{
+test('the flight recorder opens on the altered delete, verifies a read and loops back to the edit',async t=>{
   const p=await timedDemo(t)
   assert.equal(await p.locator('.flow-result,.operations,[data-operation]').count(),0)
   const phase=()=>p.locator('.flow').getAttribute('data-phase')
   const text=selector=>p.locator(selector).textContent()
   const fill=selector=>p.locator(selector).evaluate(el=>getComputedStyle(el).fill)
+  assert.equal(await text('.terminal .event-action'),'DELETE')
+  assert.equal(await text('.terminal .event-decision'),'× DENIED')
   await p.clock.runFor(1000)
-  for(const [action,altered] of [['READ',false],['DELETE',false],['DELETE',true],['READ',false]]){
-    const denied=action==='DELETE'
+  for(const action of ['DELETE','READ','DELETE']){
+    const altered=action==='DELETE'
     await p.clock.runFor(900)
     assert.equal(await phase(),'feed')
     assert.equal(await text('.terminal .event-action'),action)
-    assert.equal(await text('.terminal .event-decision'),denied?'× DENIED':'✓ ALLOWED')
+    assert.equal(await text('.terminal .event-decision'),altered?'× DENIED':'✓ ALLOWED')
     await p.clock.runFor(1500)
     assert.equal(await phase(),'record')
     for(const [part,z] of [['.cover',109],['.circuit',61]]){
@@ -392,9 +397,9 @@ test('the flight recorder loops through an allowed read, a blocked delete and an
     assert.equal(await phase(),'result')
     const recordLabel=altered?'RECORD':action
     assert.equal(await text('.print-action'),recordLabel)
-    assert.equal(await text('.print-decision'),altered?'ALTERED':denied?'× DENIED':'ALLOWED')
+    assert.equal(await text('.print-decision'),altered?'ALTERED':'ALLOWED')
     assert.equal(await text('.print-signature'),altered?'SIG INVALID':'SIG VALID')
-    assert.equal(await fill('.print-decision'),denied?'rgb(186, 26, 36)':'rgb(0, 61, 33)')
+    assert.equal(await fill('.print-decision'),altered?'rgb(186, 26, 36)':'rgb(0, 61, 33)')
     assert.equal(await fill('.print-signature'),altered?'rgb(186, 26, 36)':'rgb(6, 89, 48)')
     const mark=p.locator('.seal path')
     assert.equal(await mark.getAttribute('d'),altered?'M-7 -7 7 7M-7 7 7 -7':'M-9 0 -3 6 10 -8')
@@ -417,7 +422,7 @@ test('the flight recorder loops through an allowed read, a blocked delete and an
 
 test('the enlarged record copy keeps both decisions readable and clear of controls',async t=>{
   const p=await timedDemo(t,390)
-  await p.clock.runFor(27000)
+  await p.clock.runFor(7000)
   for(const width of [320,390,580,581,768,960,961,1440]){
     await p.setViewportSize({width,height:900})
     const {fits,readable}=await p.evaluate(()=>{
@@ -440,8 +445,15 @@ test('the verifier checks the edited copy with the original signature and public
   const p=await browser.newPage({reducedMotion:'reduce'})
   t.after(()=>p.close())
   await p.addInitScript(()=>{
+    const sign=crypto.subtle.sign.bind(crypto.subtle)
     const verify=crypto.subtle.verify.bind(crypto.subtle)
     window.checks=[]
+    window.signedEvents=new Map()
+    crypto.subtle.sign=async (algo,key,data)=>{
+      const sig=await sign(algo,key,data)
+      window.signedEvents.set(sig,data)
+      return sig
+    }
     crypto.subtle.verify=async (algo,key,sig,data)=>{
       const valid=await verify(algo,key,sig,data)
       window.checks.push({entry:JSON.parse(new TextDecoder().decode(data)),key,sig,valid})
@@ -450,13 +462,17 @@ test('the verifier checks the edited copy with the original signature and public
   })
   await p.goto(url)
   await p.locator('.playback').waitFor()
-  const checks=await p.evaluate(()=>{
-    const records=window.checks.filter(row=>row.entry.action==='Delete')
-    const original=records.find(row=>row.entry.decision==='Denied')
-    const copy=records.find(row=>row.entry.decision==='Allowed')
-    return [window.checks.length,original.key.type,original.key===copy.key,original.sig===copy.sig,original.valid,copy.valid]
+  const checks=await p.evaluate(async()=>{
+    const copy=window.checks.find(row=>row.entry.action==='Delete')
+    const read=window.checks.find(row=>row.entry.action==='Read')
+    const data=window.signedEvents.get(copy.sig)
+    const original=JSON.parse(new TextDecoder().decode(data))
+    const count=window.checks.length
+    // Verify the untouched denial independently, without adding a third scene.
+    const valid=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},copy.key,copy.sig,data)
+    return [count,copy.key.type,original.action,original.decision,valid,copy.entry.decision,copy.valid,read.valid]
   })
-  assert.deepEqual(checks,[3,'public',true,true,true,false])
+  assert.deepEqual(checks,[2,'public','Delete','Denied',true,'Allowed',false,true])
 })
 
 
@@ -481,7 +497,7 @@ test('pause freezes motion and receipt reading time, and reduced motion stops th
   await click('.playback')
   assert.equal(await control.getAttribute('aria-label'),'Pause animation')
   assert.equal(await icon(),pauseIcon)
-  await p.clock.runFor(6400)
+  await p.clock.runFor(10900)
   assert.equal(await phase(),'idle')
   // Sample the curled paper itself. The corners of the SVG's rectangular
   // bounding box extend beyond the visible outline when the slip rotates.
@@ -493,19 +509,19 @@ test('pause freezes motion and receipt reading time, and reduced motion stops th
   assert.ok(edges.right-edges.left>80 && edges.right<=390)
   await click('.playback')
   await p.clock.runFor(13000)
-  assert.equal(await p.locator('.print-action').textContent(),'READ')
+  assert.equal(await p.locator('.print-decision').textContent(),'ALTERED')
   await click('.playback')
   await p.clock.runFor(2150)
   assert.equal(await phase(),'idle')
   await p.clock.runFor(1400)
   assert.equal(await phase(),'feed')
-  assert.equal(await p.locator('.terminal .event-action').textContent(),'DELETE')
+  assert.equal(await p.locator('.terminal .event-action').textContent(),'READ')
   await p.emulateMedia({reducedMotion:'reduce'})
   await p.clock.runFor(100)
   await p.locator('.flow[data-phase=idle]').waitFor()
   await p.clock.runFor(20000)
   assert.equal(await phase(),'idle')
-  assert.equal(await p.locator('.print-action').textContent(),'DELETE')
+  assert.equal(await p.locator('.print-action').textContent(),'READ')
   assert.equal(await control.getAttribute('aria-label'),'How it works')
 })
 
@@ -537,7 +553,9 @@ test('the loop suspends offscreen and continues through diagram clicks',async t=
   for(let i=1;i<=3;i++) await click('.flow-step:nth-child('+i+')')
   assert.equal(await p.locator('.flow figcaption,.flow .detail').count(),0)
   assert.equal(await p.locator('.playback').getAttribute('aria-label'),'Pause animation')
-  await p.clock.runFor(15000)
-  assert.equal(await p.locator('.print-action').textContent(),'DELETE')
-  assert.equal(await p.locator('.print-decision').textContent(),'× DENIED')
+  await p.clock.runFor(11000)
+  assert.equal(await p.locator('.print-decision').textContent(),'ALTERED')
+  await p.clock.runFor(8500)
+  assert.equal(await p.locator('.print-action').textContent(),'READ')
+  assert.equal(await p.locator('.print-decision').textContent(),'ALLOWED')
 })

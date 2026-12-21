@@ -85,8 +85,8 @@ export function terminal() {
     ${rect(12,12,210,118,10,mint,'stroke-width=".7"')}
     ${label(67,37,16,'GATEWAY','letter-spacing="2"')}
     ${path('M132 31h12l5 -8 8 16 7 -12 5 4h36M27 48H207','stroke-width="1.5"')}
-    ${label(117,79,23,'READ','class="event-action" font-weight="bold" letter-spacing="2"')}
-    ${label(117,111,26,'✓ ALLOWED','class="event-decision" font-weight="bold"')}
+    ${label(117,79,23,'DELETE','class="event-action" font-weight="bold" letter-spacing="2"')}
+    ${label(117,111,26,'× DENIED','class="event-decision denied" font-weight="bold"')}
   `
   const cabinet = `
     ${top([-9,0,-13],rect(-158,-98,310,216,26,'url(#shadow)','stroke="none"'))}
@@ -119,7 +119,7 @@ export function terminal() {
         return rect(x,y,w,18,2,green)+rect(x,y-3,w,16,2,col===0&&row===2?leaf:paper)
       })))}
   `
-  return drawing(440,'Agent activity at the gateway. Read allowed.',
+  return drawing(440,'Agent activity at the gateway. Delete denied.',
     group('translate(440 0) scale(-1 1)',cabinet+keyboard),'terminal')
 }
 
@@ -193,8 +193,8 @@ export function recorder() {
   const slip=`<g class="traveler" opacity="0">
     ${rect(-94,-53,188,106,5,paper,'stroke-width="2"')}
     ${path('M-81 -14H81M-81 25H81','stroke-dasharray="4 4"')}
-    ${label(0,-23,18,'READ','class="event-action" letter-spacing="2"')}
-    ${label(0,14,26,'✓ ALLOWED','class="event-decision" font-weight="bold"')}
+    ${label(0,-23,18,'DELETE','class="event-action" letter-spacing="2"')}
+    ${label(0,14,26,'× DENIED','class="event-decision denied" font-weight="bold"')}
     ${repeat(39,i=>rect(i*4-78,33,i%3?1:3,10,0,ink,'stroke="none"'))}
   </g>`
   const edit=`<g class="edit-copy" opacity="0" aria-hidden="true">

@@ -56,14 +56,13 @@ async function animationRecords(){
   async function verify(event,signature,entry=event){
     return {event,entry,altered:event!==entry,valid:await check(pair?.publicKey,entry,signature)}
   }
-  const read=request('Read','Allowed')
   const deletion=request('Delete','Denied')
-  const [readSignature,deleteSignature]=await Promise.all([sign(read),sign(deletion)])
+  const read=request('Read','Allowed')
+  const [deleteSignature,readSignature]=await Promise.all([sign(deletion),sign(read)])
   // The altered copy is checked against the original denial's signature.
   return Promise.all([
-    verify(read,readSignature),
-    verify(deletion,deleteSignature),
-    verify(deletion,deleteSignature,{...deletion,decision:'Allowed'})
+    verify(deletion,deleteSignature,{...deletion,decision:'Allowed'}),
+    verify(read,readSignature)
   ])
 }
 
