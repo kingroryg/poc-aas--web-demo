@@ -8,7 +8,13 @@ function setupVoices(section) {
   const index = section.querySelector('.voice-index span')
   const announcement = section.querySelector('.voice-status')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const readingTime = 9000
+  // Allow two seconds for the speaker, then 150 words per minute.
+  // Standalone punctuation (e.g. a dash or ellipsis) isn't a word.
+  const readingTimes = slides.map(slide => {
+    const text = slide.querySelector('blockquote').textContent
+    const words = text.split(/\s+/).filter(token => /[\p{L}\p{N}]/u.test(token))
+    return Math.max(9000, 2000 + words.length * 400)
+  })
   let current = 0
   let playing = !reduced.matches
   let visible = false
@@ -19,7 +25,7 @@ function setupVoices(section) {
   function schedule() {
     clearTimeout(timer)
     if (!playing || !visible || document.hidden || hovering || gesture) return
-    timer = setTimeout(() => move(1, true), readingTime)
+    timer = setTimeout(() => move(1, true), readingTimes[current])
   }
 
   function setPlaying(value) {

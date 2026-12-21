@@ -156,12 +156,21 @@ test('the carousel loops by keyboard with no movement in reduced motion or shift
   }
 })
 
-test('testimonials auto-advance, stop on hover, pause and offscreen, and respond to reduced motion',async t=>{
+test('testimonials time each quote by length and stop on hover, pause, offscreen or reduced motion',async t=>{
   const p=await browser.newPage({viewport:{width:1366,height:860},reducedMotion:'no-preference'})
   t.after(()=>p.close())
   p.on('pageerror',error=>errors.push(error.message))
   await p.clock.install({time:new Date('2026-01-01T00:00:00Z')})
   await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'))
+  // Exercise the timer independently of editorial changes. These samples
+  // include a hyphenated word and standalone punctuation.
+  const samples=['Short quote.', 'Proof-of-Control -- '+'word '.repeat(59), 'word '.repeat(25)+'…']
+  await p.route(url+'contributors/',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace(/(<blockquote[^>]*>)(.*?)(<\/blockquote>)/g,
+      (original,open,_,close)=>samples.length?open+samples.shift()+close:original)
+    await route.fulfill({response,body})
+  })
   await p.goto(url+'contributors/')
   const viewport=p.locator('.voice-window')
   const toggle=p.locator('.voice-toggle')
@@ -182,10 +191,12 @@ test('testimonials auto-advance, stop on hover, pause and offscreen, and respond
   await p.clock.fastForward(200)
   assert.equal(await current(),'02')
   await viewport.hover()
-  await p.clock.fastForward(20000)
+  await p.clock.fastForward(30000)
   assert.equal(await current(),'02')
   await p.mouse.move(0,0)
-  await p.clock.fastForward(11000)
+  await p.clock.fastForward(25900)
+  assert.equal(await current(),'02')
+  await p.clock.fastForward(200)
   assert.equal(await current(),'03')
   await toggle.click()
   assert.equal(await toggle.getAttribute('aria-label'),'Play testimonials')
@@ -196,11 +207,13 @@ test('testimonials auto-advance, stop on hover, pause and offscreen, and respond
   await p.clock.fastForward(20000)
   assert.equal(await current(),'03')
   await scroll(0)
-  await p.clock.fastForward(11000)
+  await p.clock.fastForward(11900)
+  assert.equal(await current(),'03')
+  await p.clock.fastForward(200)
   assert.equal(await current(),'04')
   await p.emulateMedia({reducedMotion:'reduce'})
   await p.locator('.voice-toggle.paused').waitFor()
-  await p.clock.fastForward(20000)
+  await p.clock.fastForward(40000)
   assert.equal(await current(),'04')
 })
 
