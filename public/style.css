@@ -104,9 +104,14 @@ footer nav,.footer-resources {display:grid;align-content:start;justify-items:sta
 .edit-content {transform:scale(1.18)}
 @media(max-width:960px){
   .wide-label {display:none}
+  /* Keep the original decision legible beside the enlarged record copy. */
+  .terminal .event-action {font-size:42px;letter-spacing:1px}
+  .terminal .event-decision {font-size:37px;word-spacing:-11px;letter-spacing:-.8px;transform:translateY(4px)}
+  .terminal .event-decision.denied {font-size:42px}
   .edit-content {transform:scale(1.6)}
 }
 @media(max-width:580px){
+  .terminal {transform:translateX(-5%) scale(1.13)}
   .edit-content {transform:scale(2.4)}
 }
 @media(max-width:360px){

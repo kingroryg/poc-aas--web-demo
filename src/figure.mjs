@@ -83,10 +83,10 @@ export function terminal() {
     ${rect(4,4,226,134,15,'url(#steel)')}
     ${rect(9,9,216,124,13,paper)}
     ${rect(12,12,210,118,10,mint,'stroke-width=".7"')}
-    ${label(67,37,16,'GATEWAY','letter-spacing="2"')}
-    ${path('M132 31h12l5 -8 8 16 7 -12 5 4h36M27 48H207','stroke-width="1.5"')}
-    ${label(117,79,23,'DELETE','class="event-action" font-weight="bold" letter-spacing="2"')}
-    ${label(117,111,26,'× DENIED','class="event-decision denied" font-weight="bold"')}
+    ${label(67,32,16,'GATEWAY','letter-spacing="2"')}
+    ${path('M132 26h12l5 -8 8 16 7 -12 5 4h36M27 43H207','stroke-width="1.5"')}
+    ${label(117,78,31,'DELETE','class="event-action" font-weight="bold" letter-spacing="2"')}
+    ${label(117,116,34,'× DENIED','class="event-decision denied" font-weight="bold" word-spacing="-5"')}
   `
   const cabinet = `
     ${top([-9,0,-13],rect(-158,-98,310,216,26,'url(#shadow)','stroke="none"'))}

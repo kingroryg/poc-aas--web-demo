@@ -372,6 +372,8 @@ test('the flight recorder opens on the altered delete, verifies a read and loops
     if(altered){
       const opacity=selector=>p.locator(selector).evaluate(el=>getComputedStyle(el).opacity)
       const strike=()=>p.locator('.strike').getAttribute('stroke-dashoffset')
+      const gateway=p.locator('.terminal .event-decision')
+      const originalPosition=await gateway.boundingBox()
       await p.clock.runFor(1500)
       assert.equal(await phase(),'send')
       assert.equal(await text('.edit-copy .original'),'DENIED')
@@ -388,6 +390,9 @@ test('the flight recorder opens on the altered delete, verifies a read and loops
         assert.equal(await strike(),'0')
         assert.equal(await opacity('.edit-copy'),'1')
         assert.equal(await opacity('.changed'),'1')
+        assert.equal(await text('.terminal .event-action'),'DELETE')
+        assert.equal(await text('.terminal .event-decision'),'× DENIED')
+        assert.deepEqual(await gateway.boundingBox(),originalPosition)
         assert.equal(await p.locator('.paper-feed').getAttribute('visibility'),'hidden')
       }
     }
@@ -420,12 +425,19 @@ test('the flight recorder opens on the altered delete, verifies a read and loops
   }
 })
 
-test('the enlarged record copy keeps both decisions readable and clear of controls',async t=>{
+test('the gateway denial stays legible alongside the altered record copy',async t=>{
   const p=await timedDemo(t,390)
+  const widths=[320,360,390,430,520,580,581,720,768,960,961,1280,1440]
+  const fitsGlass=()=>p.locator('.terminal .event-action,.terminal .event-decision').evaluateAll(
+    labels=>labels.every(label=>{
+      // The glass spans 12–222 in the terminal's local coordinates.
+      const {x,width}=label.getBBox()
+      return x>12 && x+width<222
+    }))
   await p.clock.runFor(7000)
-  for(const width of [320,390,580,581,768,960,961,1440]){
+  for(const width of widths){
     await p.setViewportSize({width,height:900})
-    const {fits,readable}=await p.evaluate(()=>{
+    const {fits,readable,gateway}=await p.evaluate(()=>{
       const box=selector=>document.querySelector(selector).getBoundingClientRect()
       const copy=box('.edit-content')
       const fits=copy.left>0 && copy.right<innerWidth &&
@@ -435,9 +447,24 @@ test('the enlarged record copy keeps both decisions readable and clear of contro
         const size=parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a
         return size>=15 && getComputedStyle(el).opacity==='1'
       })
-      return {fits,readable}
+      const terminal=box('.terminal > g')
+      const gateway=terminal.left>=0 && terminal.right<copy.left &&
+        terminal.bottom<box('.plate-label').top &&
+        ['.event-action','.event-decision'].every(selector=>{
+          const el=document.querySelector('.terminal '+selector)
+          const size=parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().d
+          return size>=(innerWidth<390?9.8:11.8)
+        })
+      return {fits,readable,gateway}
     })
     assert.ok(fits && readable,'record copy at '+width+'px')
+    assert.ok(gateway && await fitsGlass(),'original gateway decision at '+width+'px')
+  }
+  await p.clock.runFor(15500)
+  assert.equal(await p.locator('.terminal .event-decision').textContent(),'✓ ALLOWED')
+  for(const width of widths){
+    await p.setViewportSize({width,height:900})
+    assert.ok(await fitsGlass(),'allowed read at '+width+'px')
   }
 })
 
