@@ -1,0 +1,71 @@
+export const github = 'https://github.com/LFDT-ProofOfControl/ov-poc-standard'
+export const draft = 'https://docs.google.com/document/d/1EiiGDwLXvMxoSHp3Ru56AhR2u9gNd-6Fjs_CKZ4kU-w/edit?tab=t.uxpkscqh0nij'
+export const society = 'https://advancedaisociety.org'
+export const join = 'https://forms.gle/3tqcGHQyLi3d5bzv5'
+export const repo = file => github+'/blob/master/'+file
+export const reviewDeadline = '<small class="review-note" hidden>Comments close <time datetime="2026-12-31">December 31, 2026</time></small>'
+export const external = 'target="_blank" rel="noopener noreferrer"'
+export const arrow = (way='up-right') => `<svg viewBox="0 0 24 24" class="arrow ${way}" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12H20M12 4L20 12 12 20"/></svg>`
+export const linkOut = (href,text,cls='') => `<a class="link-out ${cls}" href="${href}" ${external}>${text}${arrow()}</a>`
+export const chapter = (number,title,attrs='') => `<h2 ${attrs} class="chapter"><span>§ ${number}.0</span>${title}</h2>`
+
+const meta = {
+  overview:['Proof-of-Control | Advanced AI Society','Can you prove what your AI agent did? Follow two gateway decisions from capture to verification and see what happens when a record changes.'],
+  standard:['The standard | Proof-of-Control','What to record when an agent acts, who can verify it, and how to compare the four tiers of Proof-of-Control.'],
+  contributors:['Contributors | Proof-of-Control','Read six perspectives on AI verification and search the Proof-of-Control contributor directory.'],
+  faq:['Frequently asked questions | Proof-of-Control','Who decides what an agent can do? Find out what an independent reviewer can learn from the evidence and why a signed log alone falls short.'],
+}
+
+export function layout(page,content) {
+  const home = page==='overview'
+  const root = home ? './' : '../'
+  const [title,description] = meta[page]
+  const brand = `<a class="brand" href="${root}"><img src="${root}mark.svg" width="54" height="45" alt="">Proof-of-Control</a>`
+  const links = [['overview','Overview',root],['protocol','Protocol',home?'#protocol':root+'#protocol'],['standard','Standard',root+'standard/'],['contributors','Contributors',root+'contributors/'],['faq','FAQ',root+'faq/']]
+  const nav = (footer=false) => links
+    .filter(([id])=>footer || (id!=='overview' && id!=='protocol'))
+    .map(([id,name,href])=>`<a href="${href}"${id===page?' aria-current="page"':''}>${name}</a>`).join('')
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<meta name="theme-color" content="#f1fbf3">
+<link rel="icon" href="${root}mark.svg">
+<link rel="preload" href="${root}fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${root}style.css">
+<noscript><style>
+  .menu, .directory-tools, .js-only {display:none}
+  @media(max-width:900px){
+    .site-header{flex-wrap:wrap}
+    .site-header nav{display:flex;flex-wrap:wrap;gap:0 18px;width:100%;order:3}
+  }
+</style></noscript>
+${home?'<script src="./flow.js" defer></script>':''}
+<script src="${root}app.js" defer></script>
+</head>
+<body class="${page}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header wrap">
+  ${brand}
+  <nav id="nav" aria-label="Main">${nav()}</nav>
+  <a class="github" href="${github}" ${external}><img src="${root}github.svg" width="28" height="28" alt="Proof-of-Control on GitHub"></a>
+  <button class="menu" aria-label="Open menu" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+</header>
+<main id="main" class="wrap">${content}</main>
+<footer>
+  <div class="wrap footer-content">
+    <div class="footer-logos">
+      ${brand}
+      <a href="${society}" ${external}><img src="${root}advanced-ai-society.png" width="1193" height="71" alt="Advanced AI Society"></a>
+      <a href="https://www.lfdecentralizedtrust.org/" ${external}><img src="${root}lfdt-horizontal-color.svg" width="699" height="39" alt="LF Decentralized Trust"></a>
+    </div>
+    <nav aria-label="Footer">${nav(true)}</nav>
+    <div class="footer-resources">${linkOut(github,'GitHub')}${linkOut(repo('LICENSE.md'),'Apache 2.0 license')}${linkOut(society+'/contact','Contact')}</div>
+  </div>
+</footer>
+</body>
+</html>`
+}

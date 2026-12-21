@@ -1,0 +1,19 @@
+{
+  "name": "proof-of-control",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "dev": "node src/dev.mjs",
+    "preview": "vite dist --host 127.0.0.1",
+    "test": "node src/build.mjs && node --test"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.4"
+  }
+}

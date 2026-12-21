@@ -1,0 +1,63 @@
+import { timeline } from './timeline.mjs'
+import { definitions, terminal, recorder, printer } from './figure.mjs'
+import { chapter, arrow, linkOut, draft, join, society, reviewDeadline } from './layout.mjs'
+
+const stages = [
+  [terminal,'Agent activity'],
+  [recorder,'Flight recorder'],
+  [printer,'<span class="wide-label">Independent </span>verifier']
+]
+function diagram(){
+  return `<figure class="flow" data-phase="idle" aria-label="How an independent verifier checks a recorded event">
+    ${definitions}
+    <div class="steps">
+      ${stages.map(([draw,title],i)=>`<div class="flow-step">
+        ${draw()}<span class="plate-label"><span>[0${i+1}]</span> ${title}</span>
+      </div>`).join('')}
+      ${[1,2].map(i=>`<svg class="route route-${i}" aria-hidden="true" viewBox="0 0 110 19" fill="none"><path d="M0 9.5H102" stroke="currentColor" stroke-width="1.6" stroke-dasharray="8 5"/><path d="M97 2L110 9.5 97 17 100 9.5Z" fill="currentColor"/><circle class="signal" r="4.3" cx="0" cy="9.5" fill="currentColor" opacity="0"/></svg>`).join('')}
+    </div>
+    <button class="playback js-only" type="button" aria-label="Pause animation" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path/></svg>
+    </button>
+  </figure>`
+}
+
+const talk = (start,speaker,title) => linkOut(
+  'https://www.youtube.com/live/hE4DxdODw58?t='+start,
+  `<svg class="watch" viewBox="0 0 32 32" aria-hidden="true">
+     <circle cx="16" cy="16" r="14.8" stroke="currentColor" fill="none" stroke-width="1.4"/>
+     <path d="M13 10l9 6-9 6z" fill="currentColor"/>
+   </svg><span>${title}<small>${speaker}</small></span>`, 'talk')
+
+export function home(){
+  return `<div class="intro">
+    <h1>Can you prove what <em>your AI agent did?</em></h1>
+    <p>Proof-of-Control is an open standard for independently verifying AI agent actions.</p>
+    <div class="actions">${linkOut(draft,'Read the draft','button primary')}<a class="button" href="#protocol">How it works ${arrow('down')}</a></div>
+    ${reviewDeadline}
+  </div>
+  ${diagram()}
+  <section class="manual-section" id="protocol">
+    ${chapter(1,'How it works')}
+    <div class="section-copy">
+      <p>A tamper-evident record lets anyone check if an agent followed its rules.</p>
+    </div>
+    ${timeline()}
+    <a href="./standard/#tiers" class="inline" id="verifiability-tiers">Compare the four tiers ${arrow('right')}</a>
+  </section>
+  <section class="manual-section" id="talks">
+    ${chapter(2,'Watch the talks')}
+    <div class="ruled-links">
+      ${talk(4065,'Tricia Wang','What is Proof-of-Control?')}
+      ${talk(4991,'Jim Schwoebel','What could Proof-of-Control have shown in the OpenAI and Hugging Face incident?')}
+    </div>
+  </section>
+  <section class="manual-section" id="get-involved">
+    ${chapter(3,'Review the draft')}
+    <div class="ruled-links">
+      ${linkOut(draft,'<span data-review-label="Comment on the v1.0 draft">Read the v1.0 draft</span>')}
+      ${linkOut(join,'<span id="founding-contributors">Apply as a founding contributor <small>Individuals · Google sign-in required</small></span>')}
+      ${linkOut(society+'/consortium#membership','<span>Join the Verifiable AI Consortium <small>Organizations</small></span>')}
+    </div>
+  </section>`
+}

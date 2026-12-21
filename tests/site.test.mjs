@@ -1,0 +1,445 @@
+import { before, after, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+import { AxeBuilder } from '@axe-core/playwright'
+import { createServer } from 'vite'
+
+let server, browser, page, url
+const errors=[]
+const routes=['','standard/','contributors/','faq/']
+const visit = async (path='',width=1340) => {
+  await page.setViewportSize({width,height:900})
+  await page.goto(url+path)
+  await page.evaluate(()=>document.fonts.ready)
+}
+
+before(async()=>{
+  server=await createServer({configFile:false,root:'dist',server:{host:'127.0.0.1',port:0},logLevel:'error'})
+  await server.listen()
+  url=server.resolvedUrls.local[0]
+  browser=await chromium.launch(process.env.CHROME_PATH ?
+    {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
+  const context=await browser.newContext({reducedMotion:'reduce'})
+  page=await context.newPage()
+  page.setDefaultTimeout(6500)
+  page.on('pageerror',error=>errors.push(error.message))
+  page.on('response',response=>{
+    if(response.status()>=400) errors.push(response.url())
+  })
+})
+
+after(async()=>{
+  await browser?.close()
+  await server?.close()
+  assert.deepEqual(errors,[])
+})
+
+test('all internal links and fragments resolve, and page headings fit',async()=>{
+  const links=[]
+  const ids=new Map()
+  for (const route of routes){
+    await visit(route)
+    assert.equal(await page.locator('h1').count(),1)
+    const anchors=await page.locator('[id]').evaluateAll(nodes=>nodes.map(el=>el.id))
+    assert.equal(anchors.length,new Set(anchors).size,'duplicate IDs on '+route)
+    ids.set(url+route,anchors)
+    links.push(...await page.locator('a[href]').evaluateAll(nodes=>nodes.map(el=>el.href)))
+    for(const width of [320,390,600,721,768,900,901,1024,1280,1440,1920]){
+      await page.setViewportSize({width,height:900})
+      const overflow=await page.evaluate(()=>[document.body,...document.querySelectorAll('h1,.chapter,.plate-label,.footer-logos')]
+        .filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.textContent.trim().slice(0,50)))
+      assert.deepEqual(overflow,[],route+' at '+width+'px')
+    }
+  }
+  for (const href of links.filter(link=>link.startsWith(url))) {
+    const [path,fragment]=href.split('#')
+    assert.ok(ids.has(path),href)
+    if(fragment) assert.ok(ids.get(path).includes(fragment),href)
+  }
+})
+
+test('keyboard menu, static diagram labels and direct How it works link',async()=>{
+  await visit('',390)
+  const menu=page.locator('.menu')
+  await menu.press('Enter')
+  assert.ok(await page.locator('#nav a:focus').count())
+  await page.keyboard.press('Escape')
+  assert.equal(await menu.getAttribute('aria-expanded'),'false')
+  assert.equal(await page.locator('.flow-step').count(),3)
+  assert.equal(await page.locator('.steps button,.steps [aria-expanded],.flow figcaption').count(),0)
+  assert.match(await page.locator('.intro .primary').getAttribute('href'),/^https:\/\/docs.google.com\//)
+  await page.locator('.intro a[href="#protocol"]').press('Enter')
+  await page.waitForURL('**/#protocol')
+  assert.ok(await page.locator('#nav').isHidden())
+})
+
+test('How it works fits in two lines without a separate sample record or controls',async()=>{
+  await visit()
+  assert.equal(await page.locator('.record, .choices, #tamper, [data-action]').count(),0)
+  assert.equal(await page.locator('#protocol .section-copy p').count(),1)
+  for(const width of [320,350,360,375,390,520,768,901,1280,1440]){
+    await page.setViewportSize({width,height:900})
+    const lines=await page.locator('#protocol .section-copy p').evaluate(el=>
+      Math.round(el.getBoundingClientRect().height/parseFloat(getComputedStyle(el).lineHeight)))
+    assert.ok(lines>0 && lines<=2,'How it works at '+width+'px')
+  }
+})
+
+test('the four-stage timeline changes direction and the two talks open at their chapters',async()=>{
+  await visit()
+  const moments=page.locator('#protocol .timeline li')
+  assert.deepEqual(await moments.locator('h3').allTextContents(),[
+    'Set the rules','Record the action','Check the evidence','Trace an incident'
+  ])
+  for(const width of [1440,901,768,390,320]){
+    await page.setViewportSize({width,height:900})
+    const boxes=await moments.evaluateAll(items=>items.map(el=>el.getBoundingClientRect().toJSON()))
+    for(let i=1;i<boxes.length;i++){
+      const prev=boxes[i-1],next=boxes[i]
+      if(width>900) assert.ok(next.left>prev.right && prev.top===next.top)
+      else assert.ok(next.top>prev.bottom && prev.left===next.left)
+    }
+  }
+  assert.equal(await page.locator('#verifiability-tiers').getAttribute('href'),'./standard/#tiers')
+  assert.deepEqual(await page.locator('#talks .talk').evaluateAll(links=>links.map(a=>a.href)),[
+    'https://www.youtube.com/live/hE4DxdODw58?t=4065','https://www.youtube.com/live/hE4DxdODw58?t=4991'
+  ])
+  assert.equal(await page.locator('iframe').count(),0)
+  assert.equal(await page.locator('.overview .manual-section').count(),3)
+})
+
+test('the comment invitation expires after December 31 without removing the draft',async t=>{
+  const p=await browser.newPage({reducedMotion:'reduce',timezoneId:'America/Los_Angeles'})
+  t.after(()=>p.close())
+  for(const during of [true,false]){
+    await p.clock.setFixedTime(new Date(during?'2027-01-01T07:59:00Z':'2027-01-01T08:01:00Z'))
+    for(const path of ['','standard/']){
+      await p.goto(url+path)
+      assert.equal(await p.locator('.review-note').isVisible(),during)
+      assert.equal(await p.locator('[data-review-label]').innerText(),during?'Comment on the v1.0 draft':'Read the v1.0 draft')
+      const draft=await p.locator('.primary').getAttribute('href')
+      assert.match(draft,/docs.google.com/)
+      assert.equal(await p.locator('a:has([data-review-label])').getAttribute('href'),draft)
+    }
+  }
+})
+
+test('the six perspectives expand by keyboard and keep search within reach',async()=>{
+  for(const width of [320,390,1440]){
+    await visit('contributors/',width)
+    const summary=page.locator('#voices summary')
+    assert.ok((await page.locator('.search').boundingBox()).y<(width===320?568:740))
+    assert.equal(await page.locator('.voice:visible').count(),1)
+    await summary.press('Enter')
+    assert.equal(await page.locator('.voice:visible').count(),6)
+    assert.equal(await page.locator('#voices blockquote').count(),1)
+    assert.equal(await page.locator('#voices .voice p').count(),5)
+    await page.locator('#voices img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())))
+    assert.equal(await page.locator('#voices details .inline').getAttribute('href'),'https://advancedaisociety.org/proof-of-control#voices')
+    assert.equal(await page.evaluate(()=>document.body.scrollWidth),width)
+    await summary.press('Enter')
+    assert.equal(await page.locator('.voice:visible').count(),1)
+  }
+})
+
+test('directory filters combine and reset, and FAQ disclosures open by keyboard',async()=>{
+  await visit('contributors/',390)
+  const entries=page.locator('.directory-group li:visible')
+  const total=await entries.count()
+  assert.ok(total>100)
+  await page.locator('input').fill('schneier')
+  assert.equal(await entries.count(),1)
+  await page.locator('select').selectOption('2')
+  assert.equal(await entries.count(),0)
+  await page.locator('.no-results button').click()
+  assert.equal(await entries.count(),total)
+  await visit('faq/')
+  await page.locator('summary').first().press('Enter')
+  assert.ok(await page.locator('details[open] a').isVisible())
+})
+
+test('axe accessibility checks across the four pages',async()=>{
+  for(const route of routes){
+    await visit(route)
+    const {violations}=await new AxeBuilder({page}).analyze()
+    assert.deepEqual(violations.map(x=>[x.id,x.nodes[0].target]),[],route)
+  }
+})
+
+test('reduced motion shows the verified read and links to How it works',async()=>{
+  await visit('',390)
+  await page.locator('.flow[data-signature=valid]').waitFor()
+  assert.equal(await page.locator('.flow').getAttribute('data-phase'),'idle')
+  assert.equal(await page.locator('.print-action').textContent(),'READ')
+  assert.equal(await page.locator('.print-decision').textContent(),'ALLOWED')
+  assert.equal(await page.locator('.print-signature').textContent(),'SIG VALID')
+  await page.locator('.playback[aria-label="How it works"]').press('Enter')
+  await page.waitForURL('**/#protocol')
+})
+
+test('a browser without signing support prints an unchecked receipt',async t=>{
+  const p=await browser.newPage({reducedMotion:'reduce'})
+  t.after(()=>p.close())
+  p.on('pageerror',error=>errors.push(error.message))
+  await p.addInitScript(()=>Object.defineProperty(crypto,'subtle',{value:undefined}))
+  await p.goto(url)
+  await p.locator('.printer[aria-label*="Read allowed. Signature check unavailable"]').waitFor()
+  assert.equal(await p.locator('.print-decision').textContent(),'ALLOWED')
+  assert.equal(await p.locator('.print-signature').textContent(),'UNCHECKED')
+})
+
+test('the header logo links home, GitHub is icon-only and every footer links both partner logos',async()=>{
+  for(const route of routes){
+    await visit(route)
+    assert.deepEqual(await page.locator('#nav a').allTextContents(),['Standard','Contributors','FAQ'])
+    assert.equal(await page.locator('footer nav a').first().textContent(),'Overview')
+    assert.equal(await page.locator('footer nav a[href$="#protocol"]').count(),1)
+    const link=page.locator('.site-header .github')
+    const brand=await page.locator('.site-header .brand').boundingBox()
+    const nav=await page.locator('#nav').boundingBox()
+    const github=await link.boundingBox()
+    assert.ok(nav.x>brand.x+brand.width)
+    const gap=github.x-(nav.x+nav.width)
+    assert.ok(gap>0 && gap<50,'navigation stays next to GitHub on '+route)
+    assert.equal((await link.innerText()).trim(),'')
+    assert.equal(await link.evaluate(el=>getComputedStyle(el).borderLeftWidth),'0px')
+    assert.match(await link.locator('img').getAttribute('alt'),/GitHub/)
+    const logos=page.locator('.footer-logos a:not(.brand)')
+    assert.deepEqual(await logos.evaluateAll(links=>Promise.all(links.map(async link=>{
+      const img=link.querySelector('img')
+      await img.decode()
+      return [link.href,img.alt]
+    }))),[['https://advancedaisociety.org/','Advanced AI Society'],['https://www.lfdecentralizedtrust.org/','LF Decentralized Trust']])
+    assert.doesNotMatch(await page.locator('footer').innerText(),/convened by|hosted as a lab/i)
+    await page.locator('.site-header .brand').click()
+    await page.waitForURL(url)
+    assert.equal(await page.locator('body').getAttribute('class'),'overview')
+  }
+})
+
+test('each contributor has a distinct, locally served photo before their name',async()=>{
+  await visit('contributors/',390)
+  const photos=await page.locator('.directory-group li a > img.portrait:first-child').evaluateAll(
+    images=>Promise.all(images.map(async img=>{
+      img.loading='eager'
+      await img.decode()
+      return [img.src,img.naturalWidth,img.naturalHeight,getComputedStyle(img).borderRadius,img.nextElementSibling.tagName]
+    })))
+  assert.equal(photos.length,await page.locator('.directory-group li').count())
+  assert.equal(new Set(photos.map(row=>row[0])).size,photos.length)
+  for(const [src,w,h,r,next] of photos) {
+    assert.ok(src.startsWith(url+'portraits/'))
+    assert.deepEqual([w,h,r,next],[96,96,'50%','STRONG'])
+  }
+})
+
+async function timedDemo(t,width=1280) {
+  const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'no-preference'})
+  p.setDefaultTimeout(5000)
+  t.after(()=>p.close())
+  p.on('pageerror',error=>errors.push(error.message))
+  await p.clock.install({time:new Date('2026-01-01T00:00:00Z')})
+  await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'))
+  await p.goto(url)
+  await p.locator('.playback').waitFor()
+  await p.evaluate(()=>document.fonts.ready)
+  return p
+}
+
+test('the flight recorder loops through an allowed read, a blocked delete and an altered copy',async t=>{
+  const p=await timedDemo(t)
+  assert.equal(await p.locator('.flow-result,.operations,[data-operation]').count(),0)
+  const phase=()=>p.locator('.flow').getAttribute('data-phase')
+  const text=selector=>p.locator(selector).textContent()
+  const fill=selector=>p.locator(selector).evaluate(el=>getComputedStyle(el).fill)
+  await p.clock.runFor(1000)
+  for(const [action,altered] of [['READ',false],['DELETE',false],['DELETE',true],['READ',false]]){
+    const denied=action==='DELETE'
+    await p.clock.runFor(900)
+    assert.equal(await phase(),'feed')
+    assert.equal(await text('.terminal .event-action'),action)
+    assert.equal(await text('.terminal .event-decision'),denied?'× DENIED':'✓ ALLOWED')
+    await p.clock.runFor(1500)
+    assert.equal(await phase(),'record')
+    for(const [part,z] of [['.cover',109],['.circuit',61]]){
+      const offset=await p.locator(part).evaluate(el=>el.transform.baseVal[0].matrix.f)
+      assert.ok(Math.abs(offset-z*Math.cos(19*Math.PI/180))<.1,part+' seats on the recorder')
+    }
+    assert.equal(await p.locator('.paper-feed').getAttribute('visibility'),'hidden')
+    if(altered){
+      const opacity=selector=>p.locator(selector).evaluate(el=>getComputedStyle(el).opacity)
+      const strike=()=>p.locator('.strike').getAttribute('stroke-dashoffset')
+      await p.clock.runFor(1500)
+      assert.equal(await phase(),'send')
+      assert.equal(await text('.edit-copy .original'),'DENIED')
+      assert.equal(await text('.edit-copy .changed'),'ALLOWED')
+      assert.equal(await opacity('.edit-copy'),'1')
+      assert.equal(await strike(),'1')
+      assert.equal(await opacity('.changed'),'0')
+      await p.clock.runFor(700)
+      const offset=Number(await strike())
+      assert.ok(offset>0 && offset<1,'strike through DENIED before revealing ALLOWED')
+      assert.equal(await opacity('.changed'),'0')
+      for(const delay of [900,1400]){
+        await p.clock.runFor(delay)
+        assert.equal(await strike(),'0')
+        assert.equal(await opacity('.edit-copy'),'1')
+        assert.equal(await opacity('.changed'),'1')
+        assert.equal(await p.locator('.paper-feed').getAttribute('visibility'),'hidden')
+      }
+    }
+    await p.clock.runFor(1100)
+    assert.equal(await phase(),'print')
+    await p.clock.runFor(1200)
+    assert.equal(await phase(),'result')
+    const recordLabel=altered?'RECORD':action
+    assert.equal(await text('.print-action'),recordLabel)
+    assert.equal(await text('.print-decision'),altered?'ALTERED':denied?'× DENIED':'ALLOWED')
+    assert.equal(await text('.print-signature'),altered?'SIG INVALID':'SIG VALID')
+    assert.equal(await fill('.print-decision'),denied?'rgb(186, 26, 36)':'rgb(0, 61, 33)')
+    assert.equal(await fill('.print-signature'),altered?'rgb(186, 26, 36)':'rgb(6, 89, 48)')
+    const mark=p.locator('.seal path')
+    assert.equal(await mark.getAttribute('d'),altered?'M-7 -7 7 7M-7 7 7 -7':'M-9 0 -3 6 10 -8')
+    for(const shape of ['.seal path','.seal circle']){
+      assert.equal(await p.locator(shape).evaluate(el=>getComputedStyle(el).stroke),altered?'rgb(186, 26, 36)':'rgb(0, 61, 33)')
+      assert.equal(await fill(shape),'none')
+    }
+    const sheet=await p.locator('.stock').getAttribute('d')
+    await p.clock.runFor(5100)
+    assert.equal(await phase(),'idle')
+    assert.equal(await text('.print-action'),recordLabel)
+    assert.equal(await p.locator('.stock').getAttribute('d'),sheet)
+    await p.clock.runFor(200)
+    // Each pass starts on a fresh animation frame. Don't accumulate the
+    // fractional frame left over from the preceding receipt's hold.
+    for(let frame=0;frame<3 && await phase()==='idle';frame++) await p.clock.runFor(16)
+    assert.equal(await phase(),'feed')
+  }
+})
+
+test('the enlarged record copy keeps both decisions readable and clear of controls',async t=>{
+  const p=await timedDemo(t,390)
+  await p.clock.runFor(27000)
+  for(const width of [320,390,580,581,768,960,961,1440]){
+    await p.setViewportSize({width,height:900})
+    const {fits,readable}=await p.evaluate(()=>{
+      const box=selector=>document.querySelector(selector).getBoundingClientRect()
+      const copy=box('.edit-content')
+      const fits=copy.left>0 && copy.right<innerWidth &&
+        copy.top>box('.intro .actions').bottom && copy.bottom<box('.plate-label').top
+      const readable=['.original','.changed'].every(selector=>{
+        const el=document.querySelector('.edit-copy '+selector)
+        const size=parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a
+        return size>=15 && getComputedStyle(el).opacity==='1'
+      })
+      return {fits,readable}
+    })
+    assert.ok(fits && readable,'record copy at '+width+'px')
+  }
+})
+
+test('the verifier checks the edited copy with the original signature and public key',async t=>{
+  const p=await browser.newPage({reducedMotion:'reduce'})
+  t.after(()=>p.close())
+  await p.addInitScript(()=>{
+    const verify=crypto.subtle.verify.bind(crypto.subtle)
+    window.checks=[]
+    crypto.subtle.verify=async (algo,key,sig,data)=>{
+      const valid=await verify(algo,key,sig,data)
+      window.checks.push({entry:JSON.parse(new TextDecoder().decode(data)),key,sig,valid})
+      return valid
+    }
+  })
+  await p.goto(url)
+  await p.locator('.playback').waitFor()
+  const checks=await p.evaluate(()=>{
+    const records=window.checks.filter(row=>row.entry.action==='Delete')
+    const original=records.find(row=>row.entry.decision==='Denied')
+    const copy=records.find(row=>row.entry.decision==='Allowed')
+    return [window.checks.length,original.key.type,original.key===copy.key,original.sig===copy.sig,original.valid,copy.valid]
+  })
+  assert.deepEqual(checks,[3,'public',true,true,true,false])
+})
+
+
+test('pause freezes motion and receipt reading time, and reduced motion stops the loop',async t=>{
+  const p=await timedDemo(t,390)
+  const phase=()=>p.locator('.flow').getAttribute('data-phase')
+  const pose=()=>p.locator('.traveler').getAttribute('transform')
+  const click=selector=>p.locator(selector).evaluate(button=>button.click())
+  await p.clock.runFor(1900)
+  assert.equal(await phase(),'feed')
+  const matrix=await pose()
+  const control=p.locator('.playback')
+  const icon=()=>control.locator('path').getAttribute('d')
+  assert.equal((await control.textContent()).trim(),'')
+  assert.equal(await control.getAttribute('aria-label'),'Pause animation')
+  const pauseIcon=await icon()
+  await click('.playback')
+  assert.equal(await control.getAttribute('aria-label'),'Play animation')
+  assert.notEqual(await icon(),pauseIcon)
+  await p.clock.runFor(13000)
+  assert.equal(await pose(),matrix)
+  await click('.playback')
+  assert.equal(await control.getAttribute('aria-label'),'Pause animation')
+  assert.equal(await icon(),pauseIcon)
+  await p.clock.runFor(6400)
+  assert.equal(await phase(),'idle')
+  // Sample the curled paper itself. The corners of the SVG's rectangular
+  // bounding box extend beyond the visible outline when the slip rotates.
+  const edges=await p.locator('.stock').evaluate(sheet=>{
+    const length=sheet.getTotalLength(), matrix=sheet.getScreenCTM()
+    const x=Array.from({length:500},(_,i)=>sheet.getPointAtLength(i*length/500).matrixTransform(matrix).x)
+    return {left:Math.min(...x),right:Math.max(...x)}
+  })
+  assert.ok(edges.right-edges.left>80 && edges.right<=390)
+  await click('.playback')
+  await p.clock.runFor(13000)
+  assert.equal(await p.locator('.print-action').textContent(),'READ')
+  await click('.playback')
+  await p.clock.runFor(2150)
+  assert.equal(await phase(),'idle')
+  await p.clock.runFor(1400)
+  assert.equal(await phase(),'feed')
+  assert.equal(await p.locator('.terminal .event-action').textContent(),'DELETE')
+  await p.emulateMedia({reducedMotion:'reduce'})
+  await p.clock.runFor(100)
+  await p.locator('.flow[data-phase=idle]').waitFor()
+  await p.clock.runFor(20000)
+  assert.equal(await phase(),'idle')
+  assert.equal(await p.locator('.print-action').textContent(),'DELETE')
+  assert.equal(await control.getAttribute('aria-label'),'How it works')
+})
+
+test('the loop suspends offscreen and continues through diagram clicks',async t=>{
+  const p=await timedDemo(t)
+  const click=selector=>p.locator(selector).evaluate(button=>button.click())
+  const scroll=async y=>{
+    await p.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),y)
+    // Wait for the observed intersection before advancing the simulated clock.
+    await p.evaluate(y=>new Promise(resolve=>{
+      const observer=new IntersectionObserver(([entry])=>{
+        if(entry.isIntersecting===(y===0)){
+          observer.disconnect()
+          resolve()
+        }
+      })
+      observer.observe(document.querySelector('.steps'))
+    }),y)
+  }
+  await p.clock.runFor(2050)
+  const pose=()=>p.locator('.traveler').getAttribute('transform')
+  const matrix=await pose()
+  await scroll(4000)
+  await p.clock.runFor(14000)
+  assert.equal(await pose(),matrix)
+  await scroll(0)
+  await p.clock.runFor(500)
+  assert.notEqual(await pose(),matrix)
+  for(let i=1;i<=3;i++) await click('.flow-step:nth-child('+i+')')
+  assert.equal(await p.locator('.flow figcaption,.flow .detail').count(),0)
+  assert.equal(await p.locator('.playback').getAttribute('aria-label'),'Pause animation')
+  await p.clock.runFor(15000)
+  assert.equal(await p.locator('.print-action').textContent(),'DELETE')
+  assert.equal(await p.locator('.print-decision').textContent(),'× DENIED')
+})

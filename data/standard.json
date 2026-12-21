@@ -1,0 +1,12 @@
+[
+  ["Provenance", "Which model and version ran?", "Provenance"],
+  ["Privacy", "What data did the agent access?", "Privacy"],
+  ["Portability", "Which boundaries did the action cross?", "Portability"],
+  ["Authorization", "Did the request fall within the agent’s permissions?", "Authorization"],
+  ["Identity", "Which agent acted, and for whom?", "Identity"],
+  ["Security", "Did the expected code and controls run?", "Security"],
+  ["Evidence generation", "What evidence does the system capture as the agent acts?", "Evidence-Generation-and-Properties"],
+  ["Verifiability tiers", "Who can check the evidence?", "Verifiability-Tiers"],
+  ["System surface", "Where does each control apply?", "System-Surface-MAESTRO"],
+  ["Conformance and disclosure", "Which claims and assumptions does the operator disclose?", "Conformance-and-Disclosure"]
+]

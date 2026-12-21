@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Noah Ringler",
+    "role": "Former AI Policy Lead, U.S. Department of Homeland Security",
+    "url": "https://www.linkedin.com/in/noahringler/",
+    "portrait": "noah-ringler",
+    "excerpt": "No security team or auditor should have to take an AI agent’s word for its own actions after the fact."
+  },
+  {
+    "name": "Ken Huang",
+    "role": "Co-chair, Proof-of-Control",
+    "url": "https://www.linkedin.com/in/kenhuang8/",
+    "portrait": "ken-huang",
+    "summary": "Huang sees a gap in AI security frameworks. Enterprises need a shared way to demonstrate which controls actually ran."
+  },
+  {
+    "name": "Charles Iheagwara",
+    "role": "Global Head, AI & Cybersecurity, AstraZeneca",
+    "url": "https://www.linkedin.com/in/charlesi",
+    "portrait": "charles-iheagwara",
+    "summary": "For Iheagwara, patient safety and intellectual property are reasons to check a vendor’s claims independently."
+  },
+  {
+    "name": "J. Christopher Giancarlo",
+    "role": "Former Chairman, U.S. Commodity Futures Trading Commission",
+    "url": "https://www.linkedin.com/in/j-christopher-giancarlo-77257111/",
+    "portrait": "chris-giancarlo",
+    "summary": "Giancarlo argues that agents making financial decisions should leave evidence that market participants can audit."
+  },
+  {
+    "name": "Clay Shirky",
+    "role": "Vice Provost for AI and Technology in Education, New York University",
+    "url": "https://www.linkedin.com/in/clay-shirky-32ba391b1/",
+    "portrait": "clay-shirky",
+    "summary": "Shirky questions whether human oversight can keep pace with agents. He calls for records that others can inspect."
+  },
+  {
+    "name": "Bruce Schneier",
+    "role": "Cryptographer and technical advisor, Proof-of-Control",
+    "url": "https://www.schneier.com/",
+    "portrait": "bruce-schneier",
+    "summary": "Schneier highlights two questions. Whose agent was it? What authority did it have?"
+  }
+]

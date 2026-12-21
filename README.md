@@ -1,0 +1,35 @@
+# Proof-of-Control
+
+A static, illustrated guide to the [Proof-of-Control standard](https://advancedaisociety.org/proof-of-control). The page, diagram geometry, directory, and chapter links are generated at build time. All fonts and artwork are local.
+
+## Run locally
+
+Use Node.js 22.12 or later. Run `npm ci` and `npm run dev`. Open the URL printed by Vite. The development server rebuilds after changes to `src/`, `public/`, or `data/`.
+
+Run `npm test` with Chrome installed. To use another Chromium executable, set `CHROME_PATH` to its path. The tests start a local server and cover routing, keyboard controls, accessibility, layout, signature checks, and directory filters.
+
+## Build and deploy
+
+The [GitHub Pages site](https://smunshi.net/poc-aas--web-demo/) rebuilds on pushes to `main` via `.github/workflows/pages.yml`. The workflow publishes only `dist/`.
+
+Run `npm run build` and serve the contents of `dist/` over HTTPS. The build itself uses only Node.js. Use a static host that serves each directory’s `index.html`. Links are relative so the site can live at the root or under `/poc-aas--web-demo/`. The deployed site needs no server-side application. Use `npm run preview` to check an existing build.
+
+## Edit
+
+- `src/layout.mjs` contains shared navigation, page metadata, and official URLs.
+- `src/home.mjs` contains the overview, [talk chapter links](https://advancedaisociety.org/proof-of-control#talks) and contribution links. The comment notice comes from `src/layout.mjs`. After December 31, 2026 in the visitor’s time zone, the invitation disappears and the draft stays available.
+- `src/timeline.mjs` renders the four stages and their illustrations, based on [How Proof-of-Control works](https://advancedaisociety.org/proof-of-control#how-it-works).
+- `src/pages.mjs` builds the standard, contributor directory and FAQ.
+- `data/standard.json` maps the ten chapters to the [project repository](https://github.com/LFDT-ProofOfControl/ov-poc-standard). The [public working draft](https://docs.google.com/document/d/1EiiGDwLXvMxoSHp3Ru56AhR2u9gNd-6Fjs_CKZ4kU-w/edit?tab=t.uxpkscqh0nij) is v1.0. The repository still uses the `0.1/en` directory. Check chapter paths when the repository is updated.
+- `data/contributors.json` is a snapshot. See [the directory notes](data/README.md). The official Google Forms application requires Google sign-in.
+- `src/figure.mjs` draws a gateway terminal, an exploded flight recorder and a receipt printer using the MIT-licensed Anatomy geometry helpers in `src/vendor/anatomy/`.
+- `public/flow.js` animates an allowed read, a blocked delete and an altered copy of that delete record. The verifier checks the signature in all three scenes. The first two take six seconds each. The third pauses for 4.5 seconds to show the edit. DENIED stays visible for 1.5 seconds, the change takes one second, and ALLOWED stays visible for two seconds before the copy moves on. Each receipt stays readable for about 5.6 seconds, including the four-second hold. Pause freezes the hold and the animation. Reduced motion shows a static result.
+- `public/advanced-ai-society.png` is the unmodified [Advanced AI Society black wordmark](https://advancedaisociety.org/logos/png/advanced-ai-society-logo-black-medium-1193px.png) from its [press kit](https://advancedaisociety.org/brand).
+- `public/lfdt-horizontal-color.svg` is the unmodified [LF Decentralized Trust wordmark](https://advancedaisociety.org/logos/partners/lfdt-horizontal-color.svg) from the project page. It matches the [foundation’s artwork](https://github.com/LF-Decentralized-Trust/artwork).
+- `public/style.css` and `public/app.js` provide styling and interaction. Font licenses are in `public/fonts/`. The GitHub glyph comes from [Simple Icons](https://simpleicons.org/).
+
+## Animation scope
+
+The browser generates a temporary ECDSA key pair. A simulated gateway allows the read and blocks deletion. The recorder signs both sample events. The verifier uses the public key to check each record. Altering a decision changes only the copy presented to the verifier. The original decision and signature stay intact.
+
+The demo illustrates record integrity. It never reads files, connects to an agent, or proves a real event occurred. Web Crypto signing requires HTTPS or localhost. Without it the receipt says “Unchecked”. For the standard’s evidence requirements see [Chapter 7](https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/0.1/en/0x10-C07-Evidence-Generation-and-Properties.md) and [the four tiers in Chapter 8](https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/0.1/en/0x10-C08-Verifiability-Tiers.md).

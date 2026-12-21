@@ -1,0 +1,6 @@
+<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg" stroke="#04341c" stroke-linejoin="round">
+  <defs><pattern id="lines" width="2.3" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(29)"><rect width="2.3" height="2" fill="#a6d6ac" stroke="none"/><path d="M0 0V2" stroke="#076130" stroke-width="2"/></pattern></defs>
+  <path d="M1 36 30 24 59 36 30 49Z" fill="#0a7c43"/>
+  <path d="M1 25 30 13 59 25 30 38Z" fill="#004224"/>
+  <path d="M1 13 30 1 59 13 30 26Z" fill="url(#lines)"/>
+</svg>
