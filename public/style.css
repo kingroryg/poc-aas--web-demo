@@ -237,8 +237,8 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
 .voice a {font-weight:560;letter-spacing:-.015em}
 .voice a .arrow {width:.75em;height:.75em;vertical-align:0}
 .voice small {margin-top:.32em;line-height:1.22;color:var(--line);display:block;font-size:.86em;text-wrap:pretty}
-.voice blockquote,.voice p {margin:0;max-width:30em;text-wrap:pretty;font-size:clamp(25px,2.25vw,40px);line-height:1.2;letter-spacing:-.015em}
-.voice blockquote {font-style:italic}
+.voice blockquote {margin:0;max-width:30em;text-wrap:pretty;font-size:clamp(25px,2.25vw,40px);font-style:italic;line-height:1.2;letter-spacing:-.015em}
+.voice .keep-together {white-space:nowrap}
 .voice-bar,.voice-controls,.voice-controls button {display:flex;align-items:center}
 .voice-bar {order:1;margin-top:clamp(6px,1vw,16px)}
 .voice-bar .inline {font-size:clamp(17px,1.32vw,21px)}
@@ -263,7 +263,7 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
 @media(max-width:900px){
   .voice {grid-template-columns:1fr;gap:14px;align-content:start}
   .voice figcaption {padding-right:0}
-  .voice blockquote,.voice p {font-size:clamp(21px,4.45vw,25px)}
+  .voice blockquote {font-size:clamp(21px,4.45vw,25px)}
   .voice small {max-width:32em}
   .voice-controls {width:auto;margin-right:auto}
   .contribute {gap:20px}

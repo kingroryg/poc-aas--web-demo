@@ -70,13 +70,15 @@ export function standard() {
 }
 
 const voiceSource=society+'/proof-of-control#voices'
-function perspective({name,role,url,portrait,excerpt,summary},i){
+function perspective({name,role,url,portrait,excerpt},i){
+  // Keep the source's double hyphens together across line breaks.
+  const quote=escape(excerpt).replace(/-- \w+/g,'<span class="keep-together">$&</span>')
   return `<figure class="voice" aria-roledescription="slide" aria-label="${i+1} of ${voices.length}">
     <figcaption>
       <img class="portrait" src="../portraits/${portrait}.webp" width="56" height="56" alt="">
       <span>${linkOut(url,escape(name))}<small>${escape(role)}</small></span>
     </figcaption>
-    ${excerpt?`<blockquote cite="${voiceSource}">“${escape(excerpt)}”</blockquote>`:`<p>${escape(summary)}</p>`}
+    <blockquote cite="${voiceSource}">“${quote}”</blockquote>
   </figure>`
 }
 function perspectives(){

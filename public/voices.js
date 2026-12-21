@@ -56,7 +56,7 @@ function setupVoices(section) {
       if (followFocus) profile.focus({preventScroll:true})
       else if (!automatic) {
         announcement.textContent = [slide.getAttribute('aria-label'), profile.textContent,
-          slide.querySelector('blockquote,p').textContent].join('. ')
+          slide.querySelector('blockquote').textContent].join('. ')
       }
     }
     schedule()

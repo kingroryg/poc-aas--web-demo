@@ -11,34 +11,34 @@
     "role": "Co-chair, Proof-of-Control",
     "url": "https://www.linkedin.com/in/kenhuang8/",
     "portrait": "ken-huang",
-    "summary": "Huang sees a gap in AI security frameworks. Enterprises need a shared way to demonstrate which controls actually ran."
+    "excerpt": "I’ve spent years building the frameworks the industry relies on to secure AI. … We’re building the missing piece."
   },
   {
     "name": "Charles Iheagwara",
     "role": "Global Head, AI & Cybersecurity, AstraZeneca",
     "url": "https://www.linkedin.com/in/charlesi",
     "portrait": "charles-iheagwara",
-    "summary": "For Iheagwara, patient safety and intellectual property are reasons to check a vendor’s claims independently."
+    "excerpt": "We’re running on a broken trust model, vendor assertions instead of evidence."
   },
   {
     "name": "J. Christopher Giancarlo",
     "role": "Former Chairman, U.S. Commodity Futures Trading Commission",
     "url": "https://www.linkedin.com/in/j-christopher-giancarlo-77257111/",
     "portrait": "chris-giancarlo",
-    "summary": "Giancarlo argues that agents making financial decisions should leave evidence that market participants can audit."
+    "excerpt": "Financial markets and regulatory frameworks rely upon trust that is firmly grounded in verifiable, audit-ready evidence."
   },
   {
     "name": "Clay Shirky",
     "role": "Vice Provost for AI and Technology in Education, New York University",
     "url": "https://www.linkedin.com/in/clay-shirky-32ba391b1/",
     "portrait": "clay-shirky",
-    "summary": "Shirky questions whether human oversight can keep pace with agents. He calls for records that others can inspect."
+    "excerpt": "Agents need to be logged and the logs need to be open for claims about their behavior to be validated."
   },
   {
     "name": "Bruce Schneier",
     "role": "Cryptographer and technical advisor, Proof-of-Control",
     "url": "https://www.schneier.com/",
     "portrait": "bruce-schneier",
-    "summary": "Schneier highlights two questions. Whose agent was it? What authority did it have?"
+    "excerpt": "As AI agents become more powerful and ubiquitous, knowing who they belong to -- and what they are authorized to do -- will be critical."
   }
 ]
