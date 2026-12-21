@@ -22,6 +22,8 @@ function setupPlayback(flow,sequence) {
   const feedEnd = 1200
   const printStart = 2450
   const printEnd = 3490
+  const retract = 300
+  const lowerAndRetract = retract + 320
   // Freeze the main timeline with the copy fully visible. These reading
   // and transition times are in real milliseconds, independent of speed.
   const editStart = 2200
@@ -56,17 +58,16 @@ function setupPlayback(flow,sequence) {
     inputArrow.style.opacity=1-ease(t,140,400)+ease(t,980,1310)
   }
 
-  // Hold the delete record in transit so the change to its copy is visible.
+  // Send the signal on to the printer, leaving the edited copy in place.
   function transmit(t,editElapsed) {
-    const progress=ease(t,1960,printStart)
+    const progress=ease(t,receipt.altered ? editStart : 1960,printStart)
     signal.setAttribute('cx',progress*104)
-    signal.style.opacity=progress>0 && progress<1 && !receipt.altered?1:0
-    const amount=receipt.altered ? ease(t,1960,editStart)-ease(t,editStart,printStart) : 0
+    signal.style.opacity=progress>0 && progress<1?1:0
+    const amount=receipt.altered ? ease(t,1960,editStart) : 0
     edit.style.opacity=amount
     if(!amount) return
-    const x=mix(351,699,progress)
-    const y=238-124*amount
-    edit.setAttribute('transform',`translate(${x} ${y}) scale(${.45+amount*.55})`)
+    const y=mix(238,118,amount)
+    edit.setAttribute('transform',`translate(270 ${y}) scale(${.45+amount*.55})`)
     find('.strike').setAttribute('stroke-dashoffset',1-ease(editElapsed,strikeStart,revealStart))
     find('.changed').style.opacity=ease(editElapsed,revealStart,revealEnd)
   }
@@ -106,7 +107,6 @@ function setupPlayback(flow,sequence) {
   let index=0, receipt=sequence[0], printedReceipt
   let elapsed=0, frame=0, previous=0
   let timer=0, startedAt=0, remaining=0
-  let clearingHeight=0, clearingLift=0
   let visible=false, playing=false, paused=false, looping=false
   const editTime = () => receipt.altered ? editDuration : 0
   function describeEvent() {
@@ -118,8 +118,10 @@ function setupPlayback(flow,sequence) {
       el.textContent=(denied?'× ':'✓ ')+event.decision.toUpperCase()
       el.classList.toggle('denied',denied)
     }
-    find('.original').textContent=event.decision.toUpperCase()
-    find('.changed').textContent=entry.decision.toUpperCase()
+    if(receipt.altered) {
+      find('.original').textContent=event.decision.toUpperCase()
+      find('.changed').textContent=entry.decision.toUpperCase()
+    }
   }
   function setReceipt() {
     if(printedReceipt===receipt) return
@@ -138,6 +140,19 @@ function setupPlayback(flow,sequence) {
   }
 
   function paint(time) {
+    // Before time zero, lower the enlarged slip and retract it with the copy.
+    // The gateway must still describe the outgoing receipt during this step.
+    if(time<0) {
+      flow.dataset.phase='clear'
+      const amount=ease(-time,0,retract)
+      paper(amount,ease(-time,retract,lowerAndRetract))
+      if(receipt.altered) edit.style.opacity=amount
+      return
+    }
+    if(receipt!==sequence[index]) {
+      receipt=sequence[index]
+      describeEvent()
+    }
     const held=Math.min(editTime(),Math.max(0,time-editStart))
     const t=time-held
     // Circuit bottom z=116 seats on the z=55 spacers. The top component
@@ -150,17 +165,9 @@ function setupPlayback(flow,sequence) {
     cover.setAttribute('transform',`translate(0 ${109*cos*close})`)
     for(const guide of guides) guide.style.opacity=1-ease(closeTime,700,1190)
     transmit(t,held/speed)
-    // Retract the previous receipt before printing the new one.
-    const retract=320*clearingLift
-    if(t<retract){
-      paper(clearingHeight,clearingLift*(1-ease(t,0,retract)))
-    } else if(t<retract+300){
-      paper(clearingHeight*(1-ease(t,retract,retract+300)))
-    } else {
-      const advance=ease(t,printStart,printEnd)
-      if(advance>0) setReceipt()
-      paper(advance-.003*Math.sin(advance*16*Math.PI),ease(t,printEnd,4010))
-    }
+    const advance=ease(t,printStart,printEnd)
+    if(advance>0) setReceipt()
+    paper(advance-.003*Math.sin(advance*16*Math.PI),ease(t,printEnd,4010))
     const phase=t<feedEnd ? 'feed' : t<1960 ? 'record' : t<printStart ? 'send' : t<printEnd ? 'print' : 'result'
     if(flow.dataset.phase!==phase) flow.dataset.phase=phase
   }
@@ -198,7 +205,7 @@ function setupPlayback(flow,sequence) {
       startedAt=performance.now()
       timer=setTimeout(()=>{
         timer=0
-        run(sequence[index])
+        run()
       },remaining)
     }
   }
@@ -207,9 +214,8 @@ function setupPlayback(flow,sequence) {
     playing=paused=false
     setReceipt()
     traveler.setAttribute('opacity',0)
-    edit.style.opacity=0
+    transmit(duration,editTime()/speed)
     inputArrow.style.opacity=1
-    signal.style.opacity=0
     circuit.removeAttribute('transform')
     cover.removeAttribute('transform')
     for(const guide of guides) guide.style.opacity=1
@@ -229,13 +235,10 @@ function setupPlayback(flow,sequence) {
     paint(elapsed)
     frame=requestAnimationFrame(tick)
   }
-  function run(result) {
-    receipt=result
-    describeEvent()
+  function run() {
     if(motion.matches || paused || !visible || document.hidden) return settle()
-    elapsed=0
-    clearingHeight=lastHeight/152
-    clearingLift=matchMedia('(max-width: 960px)').matches ? lift : 0
+    const enlarged=matchMedia('(max-width: 960px)').matches
+    elapsed=printedReceipt ? -(enlarged ? lowerAndRetract : retract) : 0
     playing=true
     updateButton()
     paint(elapsed)
@@ -256,7 +259,7 @@ function setupPlayback(flow,sequence) {
     if(!playing && !looping) {
       looping=true
       index=0
-      return run(sequence[index])
+      return run()
     }
     paused=!paused
     updateButton()

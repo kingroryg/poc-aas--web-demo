@@ -273,6 +273,9 @@ test('reduced motion shows the altered delete result and links to How it works',
   assert.equal(await page.locator('.print-action').textContent(),'RECORD')
   assert.equal(await page.locator('.print-decision').textContent(),'ALTERED')
   assert.equal(await page.locator('.print-signature').textContent(),'SIG INVALID')
+  assert.equal(await page.locator('.edit-copy').evaluate(el=>el.style.opacity),'1')
+  assert.equal(await page.locator('.changed').evaluate(el=>el.style.opacity),'1')
+  assert.equal(await page.locator('.strike').getAttribute('stroke-dashoffset'),'0')
   assert.match(await page.locator('.printer').getAttribute('aria-label'),/changed from Denied to Allowed/)
   await page.locator('.playback[aria-label="How it works"]').press('Enter')
   await page.waitForURL('**/#protocol')
@@ -396,10 +399,24 @@ test('the flight recorder opens on the altered delete, verifies a read and loops
         assert.equal(await p.locator('.paper-feed').getAttribute('visibility'),'hidden')
       }
     }
+    const copy=p.locator('.edit-content')
+    const heldPosition=await copy.boundingBox()
+    const checkCopy=async()=>{
+      assert.equal(await p.locator('.edit-copy').evaluate(el=>el.style.opacity),altered?'1':'0')
+      if(!altered) return
+      assert.deepEqual(await copy.boundingBox(),heldPosition)
+      assert.equal(await text('.terminal .event-decision'),'× DENIED')
+      assert.equal(await text('.original'),'DENIED')
+      assert.equal(await p.locator('.strike').getAttribute('stroke-dashoffset'),'0')
+      assert.equal(await text('.changed'),'ALLOWED')
+      assert.equal(await p.locator('.changed').evaluate(el=>el.style.opacity),'1')
+    }
     await p.clock.runFor(1100)
     assert.equal(await phase(),'print')
+    await checkCopy()
     await p.clock.runFor(1200)
     assert.equal(await phase(),'result')
+    await checkCopy()
     const recordLabel=altered?'RECORD':action
     assert.equal(await text('.print-action'),recordLabel)
     assert.equal(await text('.print-decision'),altered?'ALTERED':'ALLOWED')
@@ -417,11 +434,16 @@ test('the flight recorder opens on the altered delete, verifies a read and loops
     assert.equal(await phase(),'idle')
     assert.equal(await text('.print-action'),recordLabel)
     assert.equal(await p.locator('.stock').getAttribute('d'),sheet)
+    await checkCopy()
     await p.clock.runFor(200)
-    // Each pass starts on a fresh animation frame. Don't accumulate the
-    // fractional frame left over from the preceding receipt's hold.
+    // Finish clearing the previous receipt before switching the gateway.
     for(let frame=0;frame<3 && await phase()==='idle';frame++) await p.clock.runFor(16)
+    assert.equal(await phase(),'clear')
+    assert.equal(await text('.terminal .event-action'),action)
+    for(let frame=0;frame<26 && await phase()==='clear';frame++) await p.clock.runFor(16)
     assert.equal(await phase(),'feed')
+    assert.equal(await p.locator('.edit-copy').evaluate(el=>el.style.opacity),'0')
+    assert.equal(await p.locator('.paper-feed').getAttribute('visibility'),'hidden')
   }
 })
 
@@ -460,7 +482,22 @@ test('the gateway denial stays legible alongside the altered record copy',async 
     assert.ok(fits && readable,'record copy at '+width+'px')
     assert.ok(gateway && await fitsGlass(),'original gateway decision at '+width+'px')
   }
-  await p.clock.runFor(15500)
+  // Check the curved edge as the receipt feeds, enlarges on phones and rests.
+  for(const delay of [2200,900,2400]){
+    await p.clock.runFor(delay)
+    for(const width of widths){
+      await p.setViewportSize({width,height:900})
+      const gap=await p.evaluate(()=>{
+        const copy=document.querySelector('.edit-content').getBoundingClientRect()
+        const paper=document.querySelector('.stock')
+        const matrix=paper.getScreenCTM(), length=paper.getTotalLength()
+        const xs=Array.from({length:200},(_,i)=>paper.getPointAtLength(i*length/200).matrixTransform(matrix).x)
+        return Math.min(...xs)-copy.right
+      })
+      assert.ok(gap>2,'gap between record and receipt at '+width+'px: '+gap)
+    }
+  }
+  await p.clock.runFor(10000)
   assert.equal(await p.locator('.terminal .event-decision').textContent(),'✓ ALLOWED')
   for(const width of widths){
     await p.setViewportSize({width,height:900})
