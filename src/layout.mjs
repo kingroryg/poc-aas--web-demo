@@ -44,6 +44,7 @@ export function layout(page,content) {
   }
 </style></noscript>
 ${home?'<script src="./flow.js" defer></script>':''}
+${page==='contributors'?'<script src="../voices.js" defer></script>':''}
 <script src="${root}app.js" defer></script>
 </head>
 <body class="${page}">

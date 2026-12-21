@@ -229,30 +229,43 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
 .contributors .page-intro {margin:clamp(30px,3.4vw,60px) auto clamp(32px,3vw,54px)}
 .contribute {display:flex;gap:1.5em;align-items:center;justify-content:center;margin-top:1em}
 .contributors .page-intro small {margin-top:.6em}
-#voices {padding:clamp(24px,2.3vw,42px) 0;border-block:1px solid var(--line);margin-bottom:clamp(28px,3.5vw,54px)}
-.voice {display:grid;grid-template-columns:31% 1fr;align-items:center}
+#voices {display:flex;flex-direction:column;padding:clamp(18px,1.7vw,32px) 0 clamp(12px,1vw,18px);border-block:1px solid var(--line);margin-bottom:clamp(28px,3.5vw,54px)}
+.voice-window {display:grid;grid-auto-flow:column;grid-auto-columns:100%;column-gap:6%;overflow-x:auto;scroll-snap-type:x mandatory;padding-block:8px}
+.voice {display:grid;grid-template-columns:31% 1fr;align-items:center;scroll-snap-align:start}
 .voice figcaption {display:flex;gap:.78em;align-items:center;padding-right:2.5vw;font-size:clamp(18px,1.45vw,24px)}
 .voice .portrait {width:clamp(52px,4.8vw,76px)}
 .voice a {font-weight:560;letter-spacing:-.015em}
 .voice a .arrow {width:.75em;height:.75em;vertical-align:0}
 .voice small {margin-top:.32em;line-height:1.22;color:var(--line);display:block;font-size:.86em;text-wrap:pretty}
-.voice blockquote {margin:0;max-width:30em;text-wrap:pretty;font-size:clamp(25px,2.25vw,40px);font-style:italic;line-height:1.2;letter-spacing:-.015em}
-.voice p {font-size:clamp(20px,1.58vw,27px);line-height:1.3;max-width:33em;text-wrap:pretty}
-#voices summary {justify-content:start;gap:.52em;width:fit-content;padding:12px 0 4px;color:var(--green);font-size:clamp(18px,1.34vw,22px)}
-#voices summary span {text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
-#voices summary svg {width:.78em}
-#voices summary, #voices .inline {margin-left:31%}
-#voices details:not([open]) .opened,#voices details[open] .closed {display:none}
-#voices details .voice {border-top:1px solid var(--hair);padding:1.7em 0}
-#voices details .voice:first-of-type {margin-top:1.4em}
-#voices .inline {display:inline-block;font-size:clamp(17px,1.32vw,21px)}
+.voice blockquote,.voice p {margin:0;max-width:30em;text-wrap:pretty;font-size:clamp(25px,2.25vw,40px);line-height:1.2;letter-spacing:-.015em}
+.voice blockquote {font-style:italic}
+.voice-bar,.voice-controls,.voice-controls button {display:flex;align-items:center}
+.voice-bar {order:1;margin-top:clamp(6px,1vw,16px)}
+.voice-bar .inline {font-size:clamp(17px,1.32vw,21px)}
+.voice-controls {width:31%;margin-left:-10px;margin-right:10px;color:var(--forest)}
+.voice-controls button {height:44px;width:44px;justify-content:center;flex:none;border-radius:50%;transition:background-color .18s}
+.voice-controls button:hover {background:var(--pale)}
+.voice-controls button:focus-visible {outline-offset:0}
+.voice-controls svg {width:23px;height:23px}
+.voice-controls .left {transform:rotate(180deg)}
+.voice-toggle svg {width:18px;height:18px}
+.voice-toggle:not(.paused) .play,.voice-toggle.paused .pause {display:none}
+.voice-index {font:14px/1 var(--mono);color:var(--line);white-space:nowrap}
+.voice-index span {color:var(--forest)}
+.voice-status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Stack slides in one shared grid cell so even the longest sets the height. */
+.voice-window.enhanced {overflow:clip;touch-action:pan-y pinch-zoom;scroll-snap-type:none}
+.enhanced .voice {grid-area:1/1;transform:translateX(calc(var(--slot) * 106% + var(--pull, 0px)))}
+.enhanced.moving .voice:not(.wrap-around) {transition:transform .62s cubic-bezier(.38,.04,.16,1)}
+.enhanced.moving.automatic .voice:not(.wrap-around) {transition-duration:.9s;transition-timing-function:cubic-bezier(.48,0,.18,1)}
+
 @media(max-width:900px){
-  .voice {grid-template-columns:1fr;gap:14px}
-  #voices summary,#voices .inline {margin-left:0}
+  .voice {grid-template-columns:1fr;gap:14px;align-content:start}
   .voice figcaption {padding-right:0}
-  .voice blockquote {font-size:clamp(21px,4.45vw,25px)}
-  .voice p {font-size:19px}
+  .voice blockquote,.voice p {font-size:clamp(21px,4.45vw,25px)}
   .voice small {max-width:32em}
+  .voice-controls {width:auto;margin-right:auto}
   .contribute {gap:20px}
 }
 @media(max-width:520px){
@@ -260,10 +273,15 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
   .contribute a {font-size:clamp(16px,4.35vw,18px)}
   .contributors .page-intro {margin:22px 0}
   .contributors .page-intro small {font-size:12px}
-  #voices {padding:18px 0;margin-bottom:22px}
+  #voices {padding:10px 0;margin-bottom:22px}
   .voice .portrait {width:46px}
   .voice small {font-size:14px}
-  #voices summary {font-size:17px}
+  .voice-index {font-size:12px}
+  .voice-bar .inline {font-size:16px}
+}
+@media(max-width:360px){
+  .voice-index {word-spacing:-.25em}
+  .voice-controls button {width:40px}
 }
 
 @media (max-width:1040px) {

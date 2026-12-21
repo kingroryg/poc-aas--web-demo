@@ -70,26 +70,33 @@ export function standard() {
 }
 
 const voiceSource=society+'/proof-of-control#voices'
-function perspective({name,role,url,portrait,excerpt,summary}){
-  return `<figure class="voice">
+function perspective({name,role,url,portrait,excerpt,summary},i){
+  return `<figure class="voice" aria-roledescription="slide" aria-label="${i+1} of ${voices.length}">
     <figcaption>
-      <img class="portrait" src="../portraits/${portrait}.webp" width="56" height="56" alt="" loading="lazy">
+      <img class="portrait" src="../portraits/${portrait}.webp" width="56" height="56" alt="">
       <span>${linkOut(url,escape(name))}<small>${escape(role)}</small></span>
     </figcaption>
     ${excerpt?`<blockquote cite="${voiceSource}">“${escape(excerpt)}”</blockquote>`:`<p>${escape(summary)}</p>`}
   </figure>`
 }
 function perspectives(){
-  const [first,...others]=voices
   return `<section id="voices" aria-label="Perspectives on open verification">
-    ${perspective(first)}
-    <details>
-      <summary><span class="closed">Read all six perspectives</span><span class="opened">Show fewer perspectives</span>
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 10H20"/><path d="M10 0V20"/></svg>
-      </summary>
-      ${others.map(perspective).join('')}
-      ${linkOut(voiceSource,'Full statements at Advanced AI Society','inline')}
-    </details>
+    <div class="voice-bar">
+      <div class="voice-controls" hidden>
+        <button class="voice-toggle" type="button" aria-label="Pause testimonials">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+            <path class="play" d="M6 3.5 20 12 6 20.5z"/>
+          </svg>
+        </button>
+        <button class="voice-prev" type="button" aria-label="Previous testimonial">${arrow('left')}</button>
+        <span class="voice-index" aria-hidden="true"><span>01</span> / ${String(voices.length).padStart(2,'0')}</span>
+        <button class="voice-next" type="button" aria-label="Next testimonial">${arrow('right')}</button>
+        <span class="voice-status" role="status" aria-atomic="true"></span>
+      </div>
+      ${linkOut(voiceSource,'Full statements','inline')}
+    </div>
+    <div class="voice-window">${voices.map(perspective).join('')}</div>
   </section>`
 }
 

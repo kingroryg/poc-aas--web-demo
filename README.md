@@ -20,6 +20,7 @@ Run `npm run build` and serve the contents of `dist/` over HTTPS. The build itse
 - `src/home.mjs` contains the overview, [talk chapter links](https://advancedaisociety.org/proof-of-control#talks) and contribution links. The comment notice comes from `src/layout.mjs`. After December 31, 2026 in the visitor’s time zone, the invitation disappears and the draft stays available.
 - `src/timeline.mjs` renders the four stages and their illustrations, based on [How Proof-of-Control works](https://advancedaisociety.org/proof-of-control#how-it-works).
 - `src/pages.mjs` builds the standard, contributor directory and FAQ.
+- `public/voices.js` rotates the six entries in `data/perspectives.json` on the Contributors page. Each rests for nine seconds. Readers can pause, step through with the arrow keys or swipe. Reduced motion starts paused and changes slides instantly.
 - `data/standard.json` maps the ten chapters to the [project repository](https://github.com/LFDT-ProofOfControl/ov-poc-standard). The [public working draft](https://docs.google.com/document/d/1EiiGDwLXvMxoSHp3Ru56AhR2u9gNd-6Fjs_CKZ4kU-w/edit?tab=t.uxpkscqh0nij) is v1.0. The repository still uses the `0.1/en` directory. Check chapter paths when the repository is updated.
 - `data/contributors.json` is a snapshot. See [the directory notes](data/README.md). The official Google Forms application requires Google sign-in.
 - `src/figure.mjs` draws a gateway terminal, an exploded flight recorder and a receipt printer using the MIT-licensed Anatomy geometry helpers in `src/vendor/anatomy/`.
