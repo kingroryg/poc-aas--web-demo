@@ -316,14 +316,24 @@ test('the header logo links home, GitHub is icon-only and every footer links bot
       return [link.href,img.alt]
     }))),[['https://advancedaisociety.org/','Advanced AI Society'],['https://www.lfdecentralizedtrust.org/','LF Decentralized Trust']])
     assert.doesNotMatch(await page.locator('footer').innerText(),/convened by|hosted as a lab/i)
-    for(const width of [1340,390]){
+    for(const width of [1440,901,900,390]){
       await page.setViewportSize({width,height:900})
       const project=await page.locator('footer .brand').boundingBox()
       const caption=await supporters.getByText('Supported by').boundingBox()
       assert.ok(caption.y-project.y-project.height>=32)
       const first=await logos.first().boundingBox()
       const second=await logos.last().boundingBox()
-      assert.ok(first.y>=caption.y+caption.height && second.y>=first.y+first.height)
+      assert.ok(Math.min(first.y,second.y)>=caption.y+caption.height)
+      assert.ok(Math.abs(first.width-second.width)<1)
+      if(width>900){
+        const footerNav=await page.locator('footer nav').boundingBox()
+        assert.ok(second.x>=first.x+first.width+20)
+        assert.ok(Math.abs(first.y+first.height/2-(second.y+second.height/2))<1)
+        assert.ok(footerNav.x>=second.x+second.width+20)
+      }else{
+        assert.ok(second.y>=first.y+first.height)
+        assert.equal(first.x,second.x)
+      }
     }
     await page.locator('.site-header .brand').click()
     await page.waitForURL(url)
