@@ -10,7 +10,7 @@ export const linkOut = (href,text,cls='') => `<a class="link-out ${cls}" href="$
 export const chapter = (number,title,attrs='') => `<h2 ${attrs} class="chapter"><span>§ ${number}.0</span>${title}</h2>`
 
 const meta = {
-  overview:['Proof-of-Control | Advanced AI Society','Can you prove what your AI agent did? Follow two gateway decisions from capture to verification and see what happens when a record changes.'],
+  overview:['Proof-of-Control | Advanced AI Society','Can you verify what your AI agent did? Follow two gateway decisions from capture to verification and see what happens when a record changes.'],
   standard:['The standard | Proof-of-Control','What to record when an agent acts, who can verify it, and how to compare the four tiers of Proof-of-Control.'],
   contributors:['Contributors | Proof-of-Control','Read six perspectives on AI verification and search the Proof-of-Control contributor directory.'],
   faq:['Frequently asked questions | Proof-of-Control','Who decides what an agent can do? Find out what an independent reviewer can learn from the evidence and why a signed log alone falls short.'],
