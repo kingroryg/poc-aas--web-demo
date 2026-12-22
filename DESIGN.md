@@ -163,7 +163,7 @@ Square edges frame rows and tier labels. Round the corners of fields slightly, a
 - **Illustrations.** Start with a denied delete. Send the gateway event to the flight recorder, then alter a copy. Hold DENIED for 1.5 seconds, cross it out and reveal ALLOWED over one second, then hold for two seconds. Keep the changed copy between the original decision and the invalid signature through printing and the reading pause. Clear both papers before switching the gateway. Follow with an unchanged read and its valid signature, then repeat. Keep each receipt still for four seconds. Enlarge the paper on small screens. Pause offscreen or on request. Keep the three labels static. Show the altered record result for reduced motion.
 - **Timeline.** Use the four engraved illustrations and dashed arrows in reading order. At 900px and below, turn the row into a vertical sequence. Keep all captions visible.
 - **Perspectives.** Slide each portrait, name and statement together. Keep the controls and directory still. Allow at least nine seconds to read, extending the hold for longer statements. Pause offscreen and start paused with instant slide changes for reduced motion.
-- **Footer.** Place the linked Advanced AI Society and LF Decentralized Trust wordmarks beneath the project logo. Keep their aspect ratios and use the same width for both.
+- **Footer.** Leave 32–48px below the project logo. Group the linked Advanced AI Society and LF Decentralized Trust wordmarks under “Supported by”. Keep their aspect ratios and use the same width for both.
 - **Reference rows.** Fill Tier 3 and Tier 4 labels. Opening a question turns its heading green and changes its plus to a minus.
 
 ## Do's and Don'ts

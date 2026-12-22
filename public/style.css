@@ -85,9 +85,11 @@ footer {background:white;border-top:1px solid var(--line)}
 .footer-content {display:grid;grid-template-columns:minmax(0,1fr) 20% 22%;padding-block:48px 72px;line-height:1.5;font-size:clamp(17px,1.3vw,21px)}
 footer nav,.footer-resources {display:grid;align-content:start;justify-items:start;gap:.32em}
 .footer-resources a {display:flex;align-items:baseline}
-.footer-logos {display:grid;align-content:start;justify-items:start;gap:1.45em}
-.footer-logos a:not(.brand) {width:min(17em,100%)}
-.footer-logos a:not(.brand) img {width:100%;height:auto}
+.footer-logos {display:grid;align-content:start;justify-items:start;gap:clamp(32px,3vw,48px)}
+.footer-supporters {display:grid;width:min(17em,100%);gap:.35em}
+.footer-supporters span {font:14px/1.4 var(--mono);color:var(--line)}
+.footer-supporters a {padding-block:.36em}
+.footer-supporters img {width:100%;height:auto}
 
 .flow[data-phase=record] .recorder-lamp,.flow[data-phase=send] .recorder-lamp,
 .flow[data-phase=print] .printer-lamp {fill:#92fca3}

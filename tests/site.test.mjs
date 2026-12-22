@@ -308,13 +308,23 @@ test('the header logo links home, GitHub is icon-only and every footer links bot
     assert.equal((await link.innerText()).trim(),'')
     assert.equal(await link.evaluate(el=>getComputedStyle(el).borderLeftWidth),'0px')
     assert.match(await link.locator('img').getAttribute('alt'),/GitHub/)
-    const logos=page.locator('.footer-logos a:not(.brand)')
+    const supporters=page.getByRole('group',{name:'Supported by'})
+    const logos=supporters.locator('a')
     assert.deepEqual(await logos.evaluateAll(links=>Promise.all(links.map(async link=>{
       const img=link.querySelector('img')
       await img.decode()
       return [link.href,img.alt]
     }))),[['https://advancedaisociety.org/','Advanced AI Society'],['https://www.lfdecentralizedtrust.org/','LF Decentralized Trust']])
     assert.doesNotMatch(await page.locator('footer').innerText(),/convened by|hosted as a lab/i)
+    for(const width of [1340,390]){
+      await page.setViewportSize({width,height:900})
+      const project=await page.locator('footer .brand').boundingBox()
+      const caption=await supporters.getByText('Supported by').boundingBox()
+      assert.ok(caption.y-project.y-project.height>=32)
+      const first=await logos.first().boundingBox()
+      const second=await logos.last().boundingBox()
+      assert.ok(first.y>=caption.y+caption.height && second.y>=first.y+first.height)
+    }
     await page.locator('.site-header .brand').click()
     await page.waitForURL(url)
     assert.equal(await page.locator('body').getAttribute('class'),'overview')

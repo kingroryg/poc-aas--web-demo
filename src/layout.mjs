@@ -60,8 +60,11 @@ ${page==='contributors'?'<script src="../voices.js" defer></script>':''}
   <div class="wrap footer-content">
     <div class="footer-logos">
       ${brand}
-      <a href="${society}" ${external}><img src="${root}advanced-ai-society.png" width="1193" height="71" alt="Advanced AI Society"></a>
-      <a href="https://www.lfdecentralizedtrust.org/" ${external}><img src="${root}lfdt-horizontal-color.svg" width="699" height="39" alt="LF Decentralized Trust"></a>
+      <div class="footer-supporters" role="group" aria-labelledby="supporters-label">
+        <span id="supporters-label">Supported by</span>
+        <a href="${society}" ${external}><img src="${root}advanced-ai-society.png" width="1193" height="71" alt="Advanced AI Society"></a>
+        <a href="https://www.lfdecentralizedtrust.org/" ${external}><img src="${root}lfdt-horizontal-color.svg" width="699" height="39" alt="LF Decentralized Trust"></a>
+      </div>
     </div>
     <nav aria-label="Footer">${nav(true)}</nav>
     <div class="footer-resources">${linkOut(github,'GitHub')}${linkOut(repo('LICENSE.md'),'Apache 2.0 license')}${linkOut(society+'/contact','Contact')}</div>
