@@ -309,6 +309,22 @@ test('a browser without signing support prints an unchecked receipt',async t=>{
   assert.equal(await p.locator('.print-signature').textContent(),'UNCHECKED')
 })
 
+test('the header, footer and favicon share the same mark with the local Jost wordmark',async()=>{
+  for(const route of routes){
+    await visit(route)
+    const mark=await page.locator('link[rel=icon]').evaluate(el=>el.href)
+    const brands=await page.locator('.brand').evaluateAll(links=>Promise.all(links.map(async link=>{
+      const image=link.querySelector('img')
+      await image.decode()
+      const style=getComputedStyle(link)
+      return [image.src,style.fontFamily.split(',')[0],style.fontWeight,link.textContent]
+    })))
+    assert.deepEqual(brands,Array(2).fill([mark,'Jost','600','Proof-of-Control']))
+    assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family==='Jost' && f.status==='loaded')))
+    assert.equal(await page.locator('#stack,use[href="#stack"]').count(),0)
+  }
+})
+
 test('the header logo links home, GitHub is icon-only and every footer links both partner logos',async()=>{
   for(const route of routes){
     await visit(route)

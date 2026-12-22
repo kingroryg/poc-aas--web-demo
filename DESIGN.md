@@ -139,6 +139,8 @@ Set text in near-black on warm off-white. Use warm grey rules between chapters a
 
 ## Typography
 
+Set the Proof-of-Control wordmark in Jost SemiBold (600) with −0.015em tracking. Use the same bracketed yellow dot for the header, footer and favicon. Keep the instruments free of logos.
+
 Newsreader (Book, with Georgia fallback) carries questions, chapter headings, prose and controls. Balance the display lines and set the emphasized phrase in a lighter italic (440). Keep section paragraphs within 31em.
 
 **The Caption Rule.** Use IBM Plex Mono (Mono, with monospace fallback) for identifiers, labels and evidence. Track uppercase plate labels widely, then return to sentence case and normal spacing for record values.

@@ -1,5 +1,6 @@
 @font-face{font-family:Book;src:url(fonts/newsreader.woff2) format('woff2');font-weight:200 800;font-display:swap}
 @font-face{font-family:Book;src:url(fonts/newsreader-italic.woff2) format('woff2');font-style:italic;font-weight:200 800;font-display:swap}
+@font-face{font-family:Jost;src:url(fonts/jost.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:Mono;src:url(fonts/mono.woff2) format('woff2');font-display:swap}
 :root {
   --paper:#F0EDEA;
@@ -41,8 +42,8 @@ a:hover .down {translate:0 2px}
 .skip:focus {top:1rem;color:var(--paper)}
 .site-header,.site-header nav,.brand,.github,.button,.actions {display:flex;align-items:center}
 .site-header {position:relative;padding-block:clamp(17px,1.22vw,25px);gap:clamp(16px,2.7vw,48px);font-size:clamp(17px,1.45vw,23px)}
-.brand {font-weight:620;font-size:clamp(25px,2.17vw,36px);letter-spacing:-.04em;gap:.37em;line-height:1;white-space:nowrap}
-.brand img {width:1.74em;height:auto;margin-top:-.15em}
+.brand {font-family:Jost,Futura,sans-serif;font-weight:600;font-size:clamp(25px,2.17vw,36px);letter-spacing:-.015em;gap:.37em;line-height:1;white-space:nowrap}
+.brand img {width:1.15em;height:auto;margin-top:-.15em}
 .site-header nav {margin-left:auto;gap:clamp(22px,3.3vw,56px)}
 .site-header nav a,.github {position:relative;line-height:1.2;white-space:nowrap;padding-block:6px}
 .site-header nav a::after {content:"";position:absolute;bottom:0;height:4px;inset-inline:0;background:var(--signal);scale:0 1;transition:scale .2s;transform-origin:left}

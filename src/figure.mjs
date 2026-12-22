@@ -34,9 +34,6 @@ export const definitions = `<svg xmlns="http://www.w3.org/2000/svg" width="0" he
     <circle r="7" fill="url(#deep)"/><circle cy="-1.2" r="5.4" fill="${paper}"/>
     <path d="m-3 .8 6-4m-5-1 4 6" stroke-width="1.4"/>
   </g>
-  <g id="stack" stroke-linejoin="round" stroke-width="1.3">
-    ${[16,8,0].map((y,i)=>`<path transform="translate(0 ${y})" d="M0 1 29 -10 58 1 29 12Z" fill="${[ink,charcoal,'url(#steel)'][i]}" stroke="${ink}"/>`).join('')}
-  </g>
 </defs></svg>`
 
 function drawing(w,title,body,kind) {
@@ -161,7 +158,6 @@ export function recorder() {
         `<circle cx="-66" cy="${j*7-42}" r="3" fill="${paper}"/><circle cx="135" cy="${j*7-41}" r="3" fill="${paper}"/>`))))}
     ${plate(104,72,3,122,8,ink,'dark')}
     ${plate(95,63,3,130,3,'url(#cross)','light')}
-    ${top([-29,-9,133],use('stack'))}
     ${front([-50,36,130],repeat(20,i=>rect(5*i,0,2.4,10,0,paper,'stroke-width=".7"')))}
     ${[-96,96].map(x=>[-45,0,45].map(y=>
       plate(46,22,2,122,9,ink,'dark',x,y)+front([x-20,y+11,131],repeat(8,i=>rect(i*5,0,2,10,0,paper,'stroke-width=".7"')))).join('')).join('')}
@@ -181,7 +177,7 @@ export function recorder() {
     ${peg(-50,0,266,78,5,ink,'dark')}
     ${peg(-50,0,271,79,8,'url(#fine)','light')}
     ${top([-50,0,279],'<circle r="71"/><circle r="51" fill="url(#steel)"/><circle r="46" fill="'+signal+'"/>'+
-      group('translate(-29 -8)',use('stack'))+
+      '<circle r="15" fill="'+paper+'"/><circle r="5" fill="'+ink+'"/>'+
       repeat(10,i=>group('rotate('+i*36+')',use('screw',61,0))))}
     ${plate(86,112,6,235,12,'url(#steel)','dark',87,0)}
     ${plate(80,106,6,247,6,paper,'light',87,0)}
@@ -227,8 +223,7 @@ export function printer() {
     ${plate(272,187,22,-17,87,light)}
     ${front([-113,93.5,59],rect(0,0,225,67,9,'url(#steel)','stroke-width=".9"')+
       rect(4,4,217,59,7,'none','stroke-width=".7"')+
-      group('translate(20 20)',repeat(4,i=>rect(0,i*8,119,3.7,1.8,ink)))+
-      group('translate(183 32) scale(.65)',use('stack')))}
+      group('translate(20 20)',repeat(4,i=>rect(0,i*8,119,3.7,1.8,ink))))}
     ${side([136,62,52],repeat(6,i=>rect(0,i*10,122,5.2,2.6,ink)))}
     ${plate(273,188,23,70,4,charcoal,'dark')}
     ${plate(274,189,24,74,17,'url(#cross)','light')}

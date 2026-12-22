@@ -20,7 +20,8 @@ export function layout(page,content) {
   const home = page==='overview'
   const root = home ? './' : '../'
   const [title,description] = meta[page]
-  const brand = `<a class="brand" href="${root}"><img src="${root}mark.svg" width="54" height="45" alt="">Proof-of-Control</a>`
+  const mark = root+'mark.svg?v=2'
+  const brand = `<a class="brand" href="${root}"><img src="${mark}" width="84" height="80" alt="">Proof-of-Control</a>`
   const links = [['overview','Overview',root],['protocol','Protocol',home?'#protocol':root+'#protocol'],['standard','Standard',root+'standard/'],['contributors','Contributors',root+'contributors/'],['faq','FAQ',root+'faq/']]
   const nav = (footer=false) => links
     .filter(([id])=>footer || (id!=='overview' && id!=='protocol'))
@@ -33,7 +34,8 @@ export function layout(page,content) {
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta name="theme-color" content="#F0EDEA">
-<link rel="icon" href="${root}mark.svg">
+<link rel="icon" type="image/svg+xml" sizes="any" href="${mark}">
+<link rel="preload" href="${root}fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${root}fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}style.css">
 <noscript><style>
