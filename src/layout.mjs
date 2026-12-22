@@ -32,7 +32,7 @@ export function layout(page,content) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<meta name="theme-color" content="#f1fbf3">
+<meta name="theme-color" content="#F0EDEA">
 <link rel="icon" href="${root}mark.svg">
 <link rel="preload" href="${root}fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}style.css">

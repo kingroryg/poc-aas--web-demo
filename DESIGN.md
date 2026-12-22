@@ -2,15 +2,16 @@
 name: Proof-of-Control
 description: An illustrated reference manual for checking an AI agent’s actions.
 colors:
-  forest: "#003d21"
-  green: "#065930"
-  pale: "#dfefdf"
-  warning: "#ba1a24"
-  paper: "#f1fbf3"
-  ink: "#09150d"
-  line: "#306343"
-  hair: "#aac5ae"
-  inverse: "white"
+  paper: "#F0EDEA"
+  ink: "#0A0A0A"
+  link: "#3D3A36"
+  line: "#5C5852"
+  shade: "#8F8A83"
+  hair: "#C9C4BD"
+  pale: "#E7E3DF"
+  signal: "#CFFF04"
+  soft: "#E2F77F"
+  error: "#B3261E"
 typography:
   display:
     fontFamily: "Book, Georgia, serif"
@@ -66,22 +67,22 @@ spacing:
   gutter: "clamp(1.25rem, 4vw, 5rem)"
 components:
   button-primary:
-    backgroundColor: "{colors.forest}"
-    textColor: "{colors.inverse}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
     typography: "{typography.action}"
     rounded: "{rounded.action}"
     padding: ".18em 1.2em 0"
   button-primary-hover:
-    backgroundColor: "{colors.green}"
+    backgroundColor: "{colors.link}"
   button-secondary:
-    textColor: "{colors.forest}"
+    textColor: "{colors.ink}"
     typography: "{typography.action}"
     rounded: "{rounded.action}"
     padding: ".18em 1.2em 0"
   button-secondary-hover:
     backgroundColor: "{colors.pale}"
   button-text:
-    textColor: "{colors.green}"
+    textColor: "{colors.link}"
   search:
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
@@ -92,11 +93,11 @@ components:
     padding: "6px 0"
   tier:
     typography: "{typography.code}"
-    textColor: "{colors.green}"
+    textColor: "{colors.link}"
     padding: "4px"
   tier-qualified:
-    backgroundColor: "{colors.forest}"
-    textColor: "{colors.paper}"
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.ink}"
   figure-step:
     typography: "{typography.label}"
     textColor: "{colors.ink}"
@@ -112,7 +113,7 @@ components:
 
 **Creative North Star: "The Illustrated Reference Manual"**
 
-Forest-green engravings and book type share a sheet of pale mint paper. A reader can follow the prose at a glance, then pause over a drawing to see how the parts fit together.
+Black engravings and book type share warm off-white paper. A reader can follow the prose at a glance, then pause over a drawing to see how the parts fit together.
 
 Fine rules separate chapters. Small, precise labels make it easy to match a detail in an illustration to a field in a record.
 
@@ -126,15 +127,15 @@ Fine rules separate chapters. Small, precise labels make it easy to match a deta
 
 ### Primary
 
-Forest fills the main action and selected controls. Green marks links, hover and keyboard focus. Pale mint washes over interactive rows.
+Use near-black for the main action and charcoal for links and keyboard focus. Neon yellow highlights evidence in the drawings, valid receipts, qualifying tiers and the active navigation underline. Use light yellow for text selection and highlighted rows.
 
 ### Secondary
 
-**The Altered Record Rule.** Show the gateway’s denial with a red × beside DENIED. The seal belongs to the signature. Keep it green for intact records, including a blocked action. Use a red × seal for invalid signatures. Cross out the changed decision on the record copy.
+**The Altered Record Rule.** Show the gateway’s denial with a red × beside DENIED. The seal belongs to the signature. Use a black check on a neon yellow receipt for an intact record. Use a red × on an off-white receipt for an invalid signature. Cross out the changed decision on the record copy.
 
 ### Neutral
 
-Near-black ink carries the text on mint paper. Dark green rules divide chapters, lighter hairlines separate entries, and white lettering sits on filled actions.
+Set text in near-black on warm off-white. Use warm grey rules between chapters and lighter hairlines between entries. Reserve mid-grey shading for illustrations.
 
 ## Typography
 
@@ -158,13 +159,13 @@ Square edges frame rows and tier labels. Round the corners of fields slightly, a
 
 ## Components
 
-- **Actions.** Pair a solid primary link with a forest outline. Inline arrows point up and right for external destinations, right for internal pages and down for the protocol summary.
-- **Navigation and fields.** Underline the current desktop link. Use green italic in the open mobile menu. Offset the green focus outline (2px) by 5px, or 3px around the whole search field.
+- **Actions.** Pair a near-black primary link with an outlined secondary link. Inline arrows point up and right for external destinations, right for internal pages and down for the protocol summary.
+- **Navigation and fields.** Underline the current desktop link in neon yellow. Use charcoal italic in the open mobile menu. Offset the charcoal focus outline (2px) by 5px, or 3px around the whole search field.
 - **Illustrations.** Start with a denied delete. Send the gateway event to the flight recorder, then alter a copy. Hold DENIED for 1.5 seconds, cross it out and reveal ALLOWED over one second, then hold for two seconds. Keep the changed copy between the original decision and the invalid signature through printing and the reading pause. Clear both papers before switching the gateway. Follow with an unchanged read and its valid signature, then repeat. Keep each receipt still for four seconds. Enlarge the paper on small screens. Pause offscreen or on request. Keep the three labels static. Show the altered record result for reduced motion.
 - **Timeline.** Use the four engraved illustrations and dashed arrows in reading order. At 900px and below, turn the row into a vertical sequence. Keep all captions visible.
 - **Perspectives.** Slide each portrait, name and statement together. Keep the controls and directory still. Allow at least nine seconds to read, extending the hold for longer statements. Pause offscreen and start paused with instant slide changes for reduced motion.
 - **Footer.** Leave 32–48px below the project logo. Place the linked Advanced AI Society and LF Decentralized Trust wordmarks side by side under “Supported by”. Stack them at 900px and below. Keep their aspect ratios and use the same width for both.
-- **Reference rows.** Fill Tier 3 and Tier 4 labels. Opening a question turns its heading green and changes its plus to a minus.
+- **Reference rows.** Give Tier 3 and Tier 4 labels a neon yellow fill and black border. Opening a question turns its heading charcoal and changes its plus to a minus.
 
 ## Do's and Don'ts
 

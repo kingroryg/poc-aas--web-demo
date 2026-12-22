@@ -58,6 +58,23 @@ test('all internal links and fragments resolve, and page headings fit',async()=>
   }
 })
 
+test('all four pages share the warm paper and ink palette, with highlighted qualifying tiers',async()=>{
+  for(const route of routes){
+    await visit(route)
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'),'#F0EDEA')
+    for(const element of ['html','footer']){
+      const colors=await page.locator(element).evaluate(el=>{
+        const style=getComputedStyle(el)
+        return [style.backgroundColor,style.color]
+      })
+      assert.deepEqual(colors,['rgb(240, 237, 234)','rgb(10, 10, 10)'])
+    }
+  }
+  await visit('standard/')
+  const tiers=await page.locator('.tiers .code').evaluateAll(labels=>labels.map(el=>getComputedStyle(el).backgroundColor))
+  assert.deepEqual(tiers,['rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)','rgb(207, 255, 4)','rgb(207, 255, 4)'])
+})
+
 test('keyboard menu, static diagram labels and direct How it works link',async()=>{
   await visit('',390)
   const menu=page.locator('.menu')
@@ -441,12 +458,14 @@ test('the flight recorder opens on the altered delete, verifies a read and loops
     assert.equal(await text('.print-action'),recordLabel)
     assert.equal(await text('.print-decision'),altered?'ALTERED':'ALLOWED')
     assert.equal(await text('.print-signature'),altered?'SIG INVALID':'SIG VALID')
-    assert.equal(await fill('.print-decision'),altered?'rgb(186, 26, 36)':'rgb(0, 61, 33)')
-    assert.equal(await fill('.print-signature'),altered?'rgb(186, 26, 36)':'rgb(6, 89, 48)')
+    const printColor=altered?'rgb(179, 38, 30)':'rgb(10, 10, 10)'
+    assert.equal(await fill('.stock'),altered?'rgb(240, 237, 234)':'rgb(207, 255, 4)')
+    assert.equal(await fill('.print-decision'),printColor)
+    assert.equal(await fill('.print-signature'),printColor)
     const mark=p.locator('.seal path')
     assert.equal(await mark.getAttribute('d'),altered?'M-7 -7 7 7M-7 7 7 -7':'M-9 0 -3 6 10 -8')
     for(const shape of ['.seal path','.seal circle']){
-      assert.equal(await p.locator(shape).evaluate(el=>getComputedStyle(el).stroke),altered?'rgb(186, 26, 36)':'rgb(0, 61, 33)')
+      assert.equal(await p.locator(shape).evaluate(el=>getComputedStyle(el).stroke),printColor)
       assert.equal(await fill(shape),'none')
     }
     const sheet=await p.locator('.stock').getAttribute('d')
