@@ -1,6 +1,6 @@
 import { timeline } from './timeline.mjs'
 import { definitions, terminal, recorder, printer } from './figure.mjs'
-import { chapter, arrow, checklist, escape, external, linkOut, draft, github, repo, join, society, reviewDeadline } from './layout.mjs'
+import { chapter, arrow, checklist, escape, external, linkOut, draft, github, repo, join, society, slack, reviewDeadline } from './layout.mjs'
 
 const stages = [
   [terminal,'Agent activity'],
@@ -88,7 +88,7 @@ export function home(people){
       ${linkOut(draft,'<span data-review-label="Comment on the v1.0 draft">Read the v1.0 draft</span>')}
       ${linkOut(join,'<span id="founding-contributors">Apply as a founding contributor <small>Individuals · Google sign-in required</small></span>')}
       ${linkOut(society+'/consortium#membership','<span>Join the Verifiable AI Consortium <small>Organizations</small></span>')}
-      ${linkOut(society+'/slack','Join the discussion on Slack')}
+      ${linkOut(slack,'Join the discussion on Slack')}
     </div>
   </section>`
 }

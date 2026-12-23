@@ -506,7 +506,7 @@ test('the header, footer and favicon share the same mark with the local Jost wor
   }
 })
 
-test('the header logo links home, GitHub is icon-only and every footer links both partner logos',async()=>{
+test('the header logo links home, GitHub is icon-only and every footer credits both partners and links Slack first',async()=>{
   for(const route of routes){
     await visit(route)
     assert.deepEqual(await page.locator('#nav a').allTextContents(),['Standard','Contributors','FAQ'])
@@ -522,30 +522,41 @@ test('the header logo links home, GitHub is icon-only and every footer links bot
     assert.equal((await link.innerText()).trim(),'')
     assert.equal(await link.evaluate(el=>getComputedStyle(el).borderLeftWidth),'0px')
     assert.match(await link.locator('img').getAttribute('alt'),/GitHub/)
-    const supporters=page.getByRole('group',{name:'Supported by'})
-    const logos=supporters.locator('a')
+    const resources=page.locator('.footer-resources a')
+    assert.deepEqual(await resources.allTextContents(),['Slack','GitHub','Apache 2.0 license','Contact'])
+    assert.equal(await resources.first().getAttribute('href'),'https://advancedaisociety.org/slack')
+    assert.equal(await resources.first().getAttribute('target'),'_blank')
+    const footer=page.locator('footer')
+    const maintainer=footer.getByRole('group',{name:'Maintained by'})
+    const host=footer.getByRole('group',{name:'Hosted as a lab at'})
+    assert.equal(await maintainer.getByRole('link',{name:'Advanced AI Society'}).count(),1)
+    assert.equal(await host.getByRole('link',{name:'LF Decentralized Trust'}).count(),1)
+    const logos=footer.locator('.footer-supporters a')
     assert.deepEqual(await logos.evaluateAll(links=>Promise.all(links.map(async link=>{
       const img=link.querySelector('img')
       await img.decode()
       return [link.href,img.alt]
     }))),[['https://advancedaisociety.org/','Advanced AI Society'],['https://www.lfdecentralizedtrust.org/','LF Decentralized Trust']])
-    assert.doesNotMatch(await page.locator('footer').innerText(),/convened by|hosted as a lab/i)
-    for(const width of [1440,901,900,390]){
+    for(const width of [1440,901,900,390,320]){
       await page.setViewportSize({width,height:900})
       const project=await page.locator('footer .brand').boundingBox()
-      const caption=await supporters.getByText('Supported by').boundingBox()
+      const caption=await maintainer.locator('span').boundingBox()
+      const hostCaption=await host.locator('span').boundingBox()
       assert.ok(caption.y-project.y-project.height>=32)
       const first=await logos.first().boundingBox()
       const second=await logos.last().boundingBox()
-      assert.ok(Math.min(first.y,second.y)>=caption.y+caption.height)
+      assert.ok(first.y>=caption.y+caption.height && second.y>=hostCaption.y+hostCaption.height)
+      assert.equal(first.x,caption.x)
+      assert.equal(second.x,hostCaption.x)
       assert.ok(Math.abs(first.width-second.width)<1)
       if(width>900){
         const footerNav=await page.locator('footer nav').boundingBox()
+        assert.equal(caption.y,hostCaption.y)
         assert.ok(second.x>=first.x+first.width+20)
         assert.ok(Math.abs(first.y+first.height/2-(second.y+second.height/2))<1)
         assert.ok(footerNav.x>=second.x+second.width+20)
       }else{
-        assert.ok(second.y>=first.y+first.height)
+        assert.ok(hostCaption.y>=first.y+first.height)
         assert.equal(first.x,second.x)
       }
     }

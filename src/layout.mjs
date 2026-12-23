@@ -6,6 +6,7 @@ const cssVersion = hash('sha256',readFileSync('public/style.css')).slice(0,12)
 export const github = 'https://github.com/LFDT-ProofOfControl/ov-poc-standard'
 export const draft = 'https://docs.google.com/document/d/1EiiGDwLXvMxoSHp3Ru56AhR2u9gNd-6Fjs_CKZ4kU-w/edit?tab=t.uxpkscqh0nij'
 export const society = 'https://advancedaisociety.org'
+export const slack = society+'/slack'
 export const join = 'https://forms.gle/3tqcGHQyLi3d5bzv5'
 export const repo = file => github+'/blob/master/'+file
 export const checklist = {url:repo('0.1/en/0x94-Appendix-E_Audit-Checklist.md'),requirements:127}
@@ -65,18 +66,28 @@ ${page==='contributors'?'<script src="../voices.js" defer></script>':''}
   <button class="menu" aria-label="Open menu" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
 </header>
 <main id="main" class="wrap">${content}</main>
-<footer>
+<footer id="footer">
   <div class="wrap footer-content">
     <div class="footer-logos">
       ${brand}
-      <div class="footer-supporters" role="group" aria-labelledby="supporters-label">
-        <span id="supporters-label">Supported by</span>
-        <a href="${society}" ${external}><img src="${root}advanced-ai-society.png" width="1193" height="71" alt="Advanced AI Society"></a>
-        <a href="https://www.lfdecentralizedtrust.org/" ${external}><img src="${root}lfdt-horizontal-color.svg" width="699" height="39" alt="LF Decentralized Trust"></a>
+      <div class="footer-supporters">
+        <div role="group" aria-labelledby="maintainer-label">
+          <span id="maintainer-label">Maintained by</span>
+          <a href="${society}" ${external}><img src="${root}advanced-ai-society.png" width="1193" height="71" alt="Advanced AI Society"></a>
+        </div>
+        <div role="group" aria-labelledby="host-label">
+          <span id="host-label">Hosted as a lab at</span>
+          <a href="https://www.lfdecentralizedtrust.org/" ${external}><img src="${root}lfdt-horizontal-color.svg" width="699" height="39" alt="LF Decentralized Trust"></a>
+        </div>
       </div>
     </div>
     <nav aria-label="Footer">${nav(true)}</nav>
-    <div class="footer-resources">${linkOut(github,'GitHub')}${linkOut(repo('LICENSE.md'),'Apache 2.0 license')}${linkOut(society+'/contact','Contact')}</div>
+    <div class="footer-resources">
+      ${linkOut(slack,'Slack')}
+      ${linkOut(github,'GitHub')}
+      ${linkOut(repo('LICENSE.md'),'Apache 2.0 license')}
+      ${linkOut(society+'/contact','Contact')}
+    </div>
   </div>
 </footer>
 </body>
