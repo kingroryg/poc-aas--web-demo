@@ -106,6 +106,30 @@ test('Standard keeps each full Verifiability Tier label on one line and stacks i
   }
 })
 
+test('the Standard groups linked tiers and marks where Proof-of-Control starts',async()=>{
+  await visit('standard/')
+  const section=page.locator('#tiers')
+  const target='https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/0.1/en/0x10-C08-Verifiability-Tiers.md#the-four-tiers'
+  for(const [name,nums] of [['Human verification',[1,2]],['Machine verification',[3,4]]]){
+    const list=section.getByRole('list',{name})
+    assert.deepEqual(await list.locator('.code').allTextContents(),nums.map(n=>'Verifiability Tier '+n))
+    assert.equal(await list.getByRole('link').count(),2)
+  }
+  const divider=section.getByText('Proof-of-Control starts here')
+  const links=section.getByRole('link')
+  assert.equal(await links.count(),5)
+  assert.ok(await links.evaluateAll((rows,href)=>rows.every(a=>
+    a.href===href && a.target==='_blank' && a.relList.contains('noopener')
+  ),target))
+  for(const width of [320,390,620,621,901,1280]){
+    await page.setViewportSize({width,height:900})
+    const before=await links.nth(1).boundingBox()
+    const after=await links.nth(2).boundingBox()
+    const mark=await divider.boundingBox()
+    assert.ok(before.y+before.height<mark.y && mark.y+mark.height<after.y)
+  }
+})
+
 test('keyboard menu, static diagram labels and direct How it works link',async()=>{
   await visit('',390)
   const menu=page.locator('.menu')

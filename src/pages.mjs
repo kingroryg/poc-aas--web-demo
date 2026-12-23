@@ -5,12 +5,21 @@ const voices = JSON.parse(readFileSync('data/perspectives.json','utf8'))
 const organizations = JSON.parse(readFileSync('data/organizations.json','utf8'))
 const sections = JSON.parse(readFileSync('data/standard.json','utf8'))
 const chapterLink = number => repo('0.1/en/0x10-C'+String(number).padStart(2,'0')+'-'+sections[number-1][2]+'.md')
+const tierDefinitions = chapterLink(8)+'#the-four-tiers'
 const tierRows = [
   ['Assertion','The operator says the agent followed the rule.'],
   ['Attestation','An auditor verifies the operator’s records with privileged access.'],
   ['Trust-minimized','Anyone can verify the evidence after an action. Missing records can go undetected.'],
   ['Self-enforcing','The system verifies continuously. Each action in scope requires evidence before it can proceed.']
 ]
+function tierLinks(start,end){
+  return tierRows.slice(start-1,end).map(([name,description],i)=>`
+    <li><a class="tier-link" href="${tierDefinitions}" ${external}>
+      <span class="code">Verifiability Tier ${start+i}</span>
+      <div><strong>${name}</strong>${description}</div>${arrow()}
+    </a></li>`).join('')
+}
+
 function requirements(start,end){
   return `<div class="requirements">${sections.slice(start-1,end).map(([name,prompt],i)=>`
     <a href="${chapterLink(start+i)}" ${external}>
@@ -29,10 +38,14 @@ export function standard() {
       ${chapter(1,'Verifiability Tiers')}
       <div class="section-copy">
         <p>Proof-of-Control requires Verifiability Tier 3 or 4.</p>
-        <ol class="tiers">
-          ${tierRows.map(([name,description],i)=>`<li><span class="code">Verifiability Tier ${i+1}</span><div><strong>${name}</strong>${description}</div></li>`).join('')}
-        </ol>
-        ${linkOut(chapterLink(8),'Read the Verifiability Tier definitions','inline')}
+        <div class="verification-heading"><h3 id="human">Human verification</h3></div>
+        <ol class="tiers" aria-labelledby="human">${tierLinks(1,2)}</ol>
+        <div class="verification-heading machine">
+          <h3 id="machine">Machine verification</h3>
+          <span>Proof-of-Control starts here${arrow('down')}</span>
+        </div>
+        <ol class="tiers machine" aria-labelledby="machine" start="3">${tierLinks(3,4)}</ol>
+        ${linkOut(tierDefinitions,'Read the Verifiability Tier definitions','inline')}
       </div>
     </section>
     <section class="manual-section" id="domains">
