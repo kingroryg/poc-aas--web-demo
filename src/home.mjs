@@ -78,7 +78,7 @@ export function home(people){
   </section>
   <section class="manual-section" id="get-involved">
     <div>
-      ${chapter(4,'Review the draft')}
+      ${chapter(4,'Get involved')}
       <a class="meet" href="./contributors/">
         <span class="faces">${board.map(p=>`<img class="portrait" src="./${escape(p.portrait)}" width="44" height="44" alt="" loading="lazy" decoding="async">`).join('')}</span>
         <span class="inline">Meet the contributors ${arrow('right')}</span>
@@ -88,6 +88,7 @@ export function home(people){
       ${linkOut(draft,'<span data-review-label="Comment on the v1.0 draft">Read the v1.0 draft</span>')}
       ${linkOut(join,'<span id="founding-contributors">Apply as a founding contributor <small>Individuals · Google sign-in required</small></span>')}
       ${linkOut(society+'/consortium#membership','<span>Join the Verifiable AI Consortium <small>Organizations</small></span>')}
+      ${linkOut(society+'/slack','Join the discussion on Slack')}
     </div>
   </section>`
 }

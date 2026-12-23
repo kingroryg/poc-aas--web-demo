@@ -226,6 +226,19 @@ test('the homepage draft link stays available when an open tab crosses local mid
   assert.equal(await p.locator('#get-involved [data-review-label]').textContent(),'Read the v1.0 draft')
 })
 
+test('Get involved ends with a single-line link to the Society’s Slack invitation',async()=>{
+  await visit('',320)
+  const section=page.locator('#get-involved')
+  assert.ok(await section.getByRole('heading',{name:/Get involved/}).isVisible())
+  const links=section.locator('.ruled-links a')
+  assert.equal(await links.count(),4)
+  const slack=links.last()
+  assert.equal(await slack.innerText(),'Join the discussion on Slack')
+  assert.equal(await slack.getAttribute('href'),'https://advancedaisociety.org/slack')
+  assert.equal(await slack.getAttribute('target'),'_blank')
+  assert.ok(await slack.evaluate(a=>a.relList.contains('noopener') && !a.querySelector('small')))
+})
+
 test('the homepage review board links to the co-chairs and contributor directory',async()=>{
   await visit('',390)
   const meet=page.getByRole('link',{name:'Meet the contributors'})
