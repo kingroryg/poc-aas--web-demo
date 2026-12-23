@@ -167,7 +167,7 @@ Square edges frame rows and tier labels. Round the corners of fields slightly, a
 - **Timeline.** Use the four engraved illustrations and dashed arrows in reading order. At 900px and below, turn the row into a vertical sequence. Keep all captions visible.
 - **Perspectives.** Slide each portrait, name and statement together. Keep the controls and directory still. Allow at least nine seconds to read, extending the hold for longer statements. Pause offscreen and start paused with instant slide changes for reduced motion.
 - **Footer.** Leave 32–48px below the project logo. Label Advanced AI Society “Maintained by” and LF Decentralized Trust “Hosted as a lab at”. Place each label above its linked wordmark. Keep the wordmarks equal in width with their original proportions, side by side on desktop and stacked at 900px and below. List Slack above GitHub.
-- **Reference rows.** Give Tier 3 and Tier 4 labels a neon yellow fill and black border. Opening a question turns its heading charcoal and changes its plus to a minus.
+- **Reference rows.** Keep each full Verifiability Tier label on one line. Place it above its description at 620px and below. Give Verifiability Tiers 3 and 4 a neon yellow fill and black border. Opening a question turns its heading charcoal and changes its plus to a minus.
 
 ## Do's and Don'ts
 

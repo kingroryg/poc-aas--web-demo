@@ -7,9 +7,9 @@ const sections = JSON.parse(readFileSync('data/standard.json','utf8'))
 const chapterLink = number => repo('0.1/en/0x10-C'+String(number).padStart(2,'0')+'-'+sections[number-1][2]+'.md')
 const tierRows = [
   ['Assertion','The operator says the agent followed the rule.'],
-  ['Attestation','An auditor checks the operator’s records with privileged access.'],
-  ['Trust-minimized','Anyone can check the evidence after an action. Missing records can go undetected.'],
-  ['Self-enforcing','The system checks continuously. Each action in scope requires evidence before it can proceed.']
+  ['Attestation','An auditor verifies the operator’s records with privileged access.'],
+  ['Trust-minimized','Anyone can verify the evidence after an action. Missing records can go undetected.'],
+  ['Self-enforcing','The system verifies continuously. Each action in scope requires evidence before it can proceed.']
 ]
 function requirements(start,end){
   return `<div class="requirements">${sections.slice(start-1,end).map(([name,prompt],i)=>`
@@ -26,13 +26,13 @@ export function standard() {
       ${reviewDeadline}
     </div>
     <section class="manual-section" id="tiers">
-      ${chapter(1,'Verifiability tiers')}
+      ${chapter(1,'Verifiability Tiers')}
       <div class="section-copy">
-        <p>Proof-of-Control requires Tier 3 or higher.</p>
+        <p>Proof-of-Control requires Verifiability Tier 3 or 4.</p>
         <ol class="tiers">
-          ${tierRows.map(([name,description],i)=>`<li><span class="code">Tier ${i+1}</span><div><strong>${name}</strong>${description}</div></li>`).join('')}
+          ${tierRows.map(([name,description],i)=>`<li><span class="code">Verifiability Tier ${i+1}</span><div><strong>${name}</strong>${description}</div></li>`).join('')}
         </ol>
-        ${linkOut(chapterLink(8),'Read the tier definitions','inline')}
+        ${linkOut(chapterLink(8),'Read the Verifiability Tier definitions','inline')}
       </div>
     </section>
     <section class="manual-section" id="domains">

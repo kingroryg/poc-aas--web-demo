@@ -6,7 +6,7 @@
   ["Identity", "Which agent acted, and for whom?", "Identity"],
   ["Security", "Did the expected code and controls run?", "Security"],
   ["Evidence generation", "What evidence does the system capture as the agent acts?", "Evidence-Generation-and-Properties"],
-  ["Verifiability tiers", "Who can check the evidence?", "Verifiability-Tiers"],
+  ["Verifiability Tiers", "Who can verify the evidence?", "Verifiability-Tiers"],
   ["System surface", "Where does each control apply?", "System-Surface-MAESTRO"],
   ["Conformance and disclosure", "Which claims and assumptions does the operator disclose?", "Conformance-and-Disclosure"]
 ]

@@ -86,6 +86,26 @@ test('all four pages share the warm paper and ink palette, with highlighted qual
   assert.deepEqual(tiers,['rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)','rgb(207, 255, 4)','rgb(207, 255, 4)'])
 })
 
+test('Standard keeps each full Verifiability Tier label on one line and stacks it on phones',async()=>{
+  await visit('standard/')
+  const tiers=page.locator('#tiers')
+  assert.equal(await tiers.locator('p').textContent(),'Proof-of-Control requires Verifiability Tier 3 or 4.')
+  const labels=tiers.locator('.code')
+  assert.deepEqual(await labels.allTextContents(),[1,2,3,4].map(n=>'Verifiability Tier '+n))
+  for(const width of [320,390,620,621,720,901,1280,1920]){
+    await page.setViewportSize({width,height:900})
+    const fits=await labels.evaluateAll(nodes=>nodes.every(label=>{
+      const tag=label.getBoundingClientRect()
+      const text=label.nextElementSibling.getBoundingClientRect()
+      const range=document.createRange()
+      range.selectNodeContents(label)
+      return range.getClientRects().length===1 && label.scrollWidth<=label.clientWidth &&
+        (innerWidth<=620 ? tag.bottom<text.top : tag.right<text.left)
+    }))
+    assert.ok(fits,'tier labels at '+width+'px')
+  }
+})
+
 test('keyboard menu, static diagram labels and direct How it works link',async()=>{
   await visit('',390)
   const menu=page.locator('.menu')
