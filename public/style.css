@@ -214,6 +214,7 @@ footer nav,.footer-resources {display:grid;align-content:start;justify-items:sta
 .timeline h3 {font-size:clamp(24px,2.16vw,36px);letter-spacing:-.032em;line-height:1.09;margin:.42em 0 .3em;font-weight:545}
 .timeline .when {color:var(--link);font:clamp(13px,1.08vw,17px)/1.25 var(--mono);letter-spacing:.09em;text-transform:uppercase}
 .timeline p {font-size:clamp(18px,1.46vw,24px);line-height:1.32;letter-spacing:-.008em;max-width:16em;text-wrap:pretty}
+.timeline p strong {font-weight:600}
 #verifiability-tiers {grid-column:1/-1;justify-self:start}
 .manual-section>.ruled-links {margin:0}
 .manual-section>.ruled-links a {gap:1em;align-items:center;line-height:1.2}

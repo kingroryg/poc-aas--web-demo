@@ -149,7 +149,7 @@ Newsreader (Book, with Georgia fallback) carries questions, chapter headings, pr
 
 Center the page within 1540px. Set chapter headings in the left 31% and content to the right. At 1040px the heading column grows to 32%. At 900px headings move above the content and navigation folds into a menu.
 
-Keep the illustrated sequence horizontal, with extra width for the recorder (440 / 540 / 440). Bring the printed receipt forward after the check. The protocol summary takes at most two lines.
+Keep the illustrated sequence horizontal, with extra width for the recorder (440 / 540 / 440). Bring the printed receipt forward after the check. Allow two lines for the protocol summary on desktop and up to three on phones.
 
 ## Elevation & Depth
 

@@ -51,7 +51,7 @@ export function home(people){
   <section class="manual-section" id="protocol">
     ${chapter(1,'How it works')}
     <div class="section-copy">
-      <p>A tamper-evident record lets anyone check if an agent followed its rules.</p>
+      <p>A tamper-evident record lets any relevant party openly verify whether an agent followed its rules.</p>
     </div>
     ${timeline()}
     <a href="./standard/#tiers" class="inline" id="verifiability-tiers">Compare the four tiers ${arrow('right')}</a>

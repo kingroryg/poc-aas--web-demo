@@ -142,15 +142,19 @@ test('the postage stamp clears the intro and moves below the diagram on smaller 
   }
 })
 
-test('How it works fits in two lines without a separate sample record or controls',async()=>{
+test('How it works keeps a short introduction and emphasizes separation from operator logs',async()=>{
   await visit()
   assert.equal(await page.locator('.record, .choices, #tamper, [data-action]').count(),0)
-  assert.equal(await page.locator('#protocol .section-copy p').count(),1)
+  const intro=page.locator('#protocol .section-copy p')
+  assert.equal(await intro.textContent(),'A tamper-evident record lets any relevant party openly verify whether an agent followed its rules.')
+  const emphasis=page.locator('#protocol .timeline li:nth-child(2) strong')
+  assert.equal(await emphasis.textContent(),'separate from the operator’s logs')
+  assert.equal(await emphasis.evaluate(el=>getComputedStyle(el).fontWeight),'600')
   for(const width of [320,350,360,375,390,520,768,901,1280,1440]){
     await page.setViewportSize({width,height:900})
-    const lines=await page.locator('#protocol .section-copy p').evaluate(el=>
+    const lines=await intro.evaluate(el=>
       Math.round(el.getBoundingClientRect().height/parseFloat(getComputedStyle(el).lineHeight)))
-    assert.ok(lines>0 && lines<=2,'How it works at '+width+'px')
+    assert.ok(lines>0 && lines<=(width<=520?3:2),'How it works at '+width+'px')
   }
 })
 
@@ -158,7 +162,7 @@ test('the four-stage timeline changes direction and the two talks open at their 
   await visit()
   const moments=page.locator('#protocol .timeline li')
   assert.deepEqual(await moments.locator('h3').allTextContents(),[
-    'Set the rules','Record the action','Check the evidence','Trace an incident'
+    'Set the rules','Record the action','Verify the evidence','Trace an incident'
   ])
   for(const width of [1440,901,768,390,320]){
     await page.setViewportSize({width,height:900})

@@ -22,7 +22,7 @@ const stages = [
   },
   {
     when:'During', title:'Record the action',
-    description:'The system records the request and outcome in real time.',
+    description:'The system writes each request and outcome, in real time, to a tamper-evident record <strong>separate from the operator’s logs</strong>.',
     art:`<path d="M11 25 21 15H86L76 25Z" fill="url(#timeline-hatch)"/>
       <path d="M76 25 86 15V71L76 81Z" fill="url(#timeline-shade)"/>
       <rect x="10" y="24" width="66" height="57" rx="3" fill="url(#timeline-hatch)"/>
@@ -37,8 +37,8 @@ const stages = [
       <path d="M80 31l3-3m-3 9 3-3m-3 9 3-3m-3 9 3-3" fill="none"/>`
   },
   {
-    when:'Verify', title:'Check the evidence',
-    description:'Anyone can verify the outcome and spot later edits.',
+    when:'Verify', title:'Verify the evidence',
+    description:'Any relevant party can openly verify the outcome and spot later edits.',
     art:`<g transform="rotate(8 45 46)">
       <path d="M15 10h42l13 13v60H15Z" fill="url(#timeline-shade)" transform="translate(4 3)"/>
       <path d="M15 10h42l13 13v60H15Z"/>
@@ -51,7 +51,7 @@ const stages = [
   },
   {
     when:'After', title:'Trace an incident',
-    description:'Investigators work from the same record.',
+    description:'Investigators work from the same tamper-evident record as everyone else.',
     art:`<g transform="rotate(-7 40 39)">
       <rect x="12" y="19" width="54" height="59" rx="2" fill="url(#timeline-shade)"/>
       <rect x="10" y="16" width="54" height="59" rx="2" fill="url(#timeline-hatch)"/>
