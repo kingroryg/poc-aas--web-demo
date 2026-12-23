@@ -51,10 +51,10 @@ a:hover .down {translate:0 2px}
 .github {min-width:44px;min-height:44px;justify-content:center}
 .github img {width:1.4em;height:auto}
 .menu {display:none}
-.intro {text-align:center;padding-top:clamp(34px,2.9vw,65px)}
+.hero {text-align:center;padding-top:clamp(34px,2.9vw,65px)}
 h1,h2,h3 {font-weight:500;letter-spacing:-.04em;text-wrap:balance}
-.intro h1 {font-size:clamp(52px,5.34vw,90px);line-height:1;letter-spacing:-.033em;word-spacing:.035em}
-.intro h1 em {font-weight:440}
+.hero h1 {font-size:clamp(52px,5.34vw,90px);line-height:1;letter-spacing:-.033em;word-spacing:.035em}
+.hero h1 em {font-weight:440}
 .intro p {font-size:clamp(22px,2.06vw,35px);margin:clamp(12px,1.1vw,24px) auto 0;line-height:1.2;max-width:25em;text-wrap:balance;letter-spacing:-.015em}
 .actions {justify-content:center;gap:clamp(16px,1.85vw,32px);margin-top:clamp(22px,1.9vw,32px)}
 .button {font-size:clamp(18px,1.55vw,26px);border:1.5px solid var(--ink);border-radius:7px;color:var(--ink);justify-content:center;gap:.36em;padding:.18em 1.2em 0;min-height:2.43em;min-width:10.05em;line-height:1.1;transition:background .15s,color .15s}
@@ -148,14 +148,56 @@ footer nav,.footer-resources {display:grid;align-content:start;justify-items:sta
 .text-button:hover {text-decoration-thickness:2px}
 
 .review-note {display:block;color:var(--line);font:clamp(13px,1.02vw,16px)/1.5 var(--mono);margin-top:1em}
-.project-stats {display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(22px,3vw,49px);list-style:none;margin:0;padding:24px 0 38px;border-top:1px solid var(--hair)}
-.project-stats b,.project-stats time {display:block;font-size:clamp(30px,2.9vw,46px);font-weight:500;letter-spacing:-.03em;line-height:1.1}
-.project-stats span {display:block;margin-top:.25em;font:clamp(12px,1.45vw,14px)/1.45 var(--mono);color:var(--line)}
-.project-stats time + span {white-space:nowrap}
-.project-stats a {display:inline-block;padding:4px 8px;margin:-4px -8px}
-.project-stats a span {text-decoration:underline;text-underline-offset:3px}
-.project-stats a:hover {background:var(--soft);color:var(--ink)}
-.project-stats a:hover span {color:inherit}
+
+/* The perforated border is decorative. All four figures share one list at every width. */
+.stamp {
+  width:min(100%,370px);margin:0 auto 36px;container-type:inline-size;
+  padding:7px;border:7px solid transparent;border-image:url(postage.svg) 7 fill round
+}
+.project-stats {
+  display:grid;grid-template-columns:35% 35% 1fr;grid-template-rows:7fr 3fr;aspect-ratio:336/116;
+  margin:0;padding:0;list-style:none;border:1px solid;outline:1.5px solid;outline-offset:2px
+}
+.project-stats a {
+  display:grid;align-content:center;height:100%;gap:1cqw;
+  font:500 max(12px,4.76cqw)/1.15 Jost,sans-serif
+}
+.project-stats b {font:580 13cqw/.9 Book,Georgia,serif;padding-top:.15em}
+.project-stats a:is(:hover,:focus-visible) {background:var(--signal);color:var(--ink);outline-offset:-2px}
+.project-stats li:last-child {
+  grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:.65em;
+  background:var(--signal);border-top:1px solid;font:max(12px,4.76cqw)/1.2 var(--mono)
+}
+.project-stats time::before {content:"· ";white-space:pre}
+@media (width < 1080px) {
+  .flow {margin-bottom:14px}
+}
+@media (min-width:1080px) {
+  /* The stamp shares the intro row, so the recorder always clears it. */
+  .hero {display:grid;grid-template-columns:100%;reading-flow:grid-rows}
+  .intro,.stamp {grid-area:2/1}
+  .flow {width:100%}
+  .stamp {
+    align-self:start;width:clamp(212px,17.75vw,265px);transform:rotate(-6deg);
+    margin:clamp(16px,1.5vw,28px) auto -24px 3.5%
+  }
+  .project-stats {aspect-ratio:216/176;grid-template-columns:100%;grid-template-rows:24fr repeat(3,42fr) 25fr}
+  .project-stats::before {
+    content:"PROOF-OF-CONTROL" / "";display:grid;place-items:center;
+    font:600 5.8cqw/1 Jost,sans-serif;letter-spacing:.215em;background:var(--ink);color:var(--paper)
+  }
+  .project-stats a {
+    grid-template-columns:36% 1fr;gap:7%;align-items:center;text-align:left;
+    font:510 8.3cqw/1 Book,Georgia,serif;padding-top:.15em
+  }
+  .project-stats b {font-size:17.15cqw;letter-spacing:-.019em;text-align:right;padding-top:.08em}
+  .project-stats li:nth-child(-n+2) {position:relative}
+  .project-stats li:nth-child(-n+2)::after {
+    content:"";position:absolute;inset:auto 4.5% 0;border-bottom:1px solid var(--line);pointer-events:none
+  }
+  .project-stats li:last-child {font-size:max(12px,6.15cqw)}
+  .project-stats time::before {content:none}
+}
 
 #protocol {align-items:center}
 .timeline {
@@ -317,7 +359,7 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
 
 @media (max-width:1040px) {
   .manual-section {grid-template-columns:32% 1fr}
-  .intro h1 {font-size:5.36vw}
+  .hero h1 {font-size:5.36vw}
   .chapter {font-size:4.8vw}
   .directory-group .chapter {font-size:4.2vw}
 }
@@ -348,9 +390,9 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
   .footer-supporters {grid-template-columns:minmax(0,1fr);width:min(12.5em,60vw)}
 }
 @media (max-width:720px) {
-  .intro {padding-top:32px}
-  .intro h1 {font-size:clamp(34px,10vw,72px)}
-  .intro h1 em {display:block}
+  .hero {padding-top:32px}
+  .hero h1 {font-size:clamp(34px,10vw,72px)}
+  .hero h1 em {display:block}
   .intro p,.page-intro p {font-size:clamp(20px,4.6vw,24px);line-height:1.24}
   .page-intro p {max-width:20em}
   .actions {margin-top:23px;gap:12px}
@@ -359,9 +401,6 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
   .plate-label {font-size:clamp(10px,1.82vw,12px);letter-spacing:.015em}
   .plate-label span:first-child {display:block}
   .flow-step {gap:10px;padding-bottom:6px}
-  .flow {margin-bottom:38px}
-  .project-stats {grid-template-columns:repeat(2,1fr);gap:20px 14px;padding:22px 0 32px}
-  .project-stats b,.project-stats time {font-size:clamp(25px,7.6vw,32px)}
   .directory-group a {grid-template-columns:auto minmax(0,1fr) auto;gap:4px .7em}
   .organizations ul {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
   .organizations p {font-size:12px}
@@ -409,7 +448,7 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
 @media (max-width:360px) {
   :root {--gutter:15px}
   .button {font-size:16px}
-  .intro h1 {font-size:10vw}
+  .hero h1 {font-size:10vw}
   .intro p {font-size:19px}
   .site-header {gap:5px}
   .search input {font-size:15px}

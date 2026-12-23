@@ -99,16 +99,37 @@ test('homepage figures match the directory, audit checklist and six domains',asy
   const checklistURL=await checklist.getAttribute('href')
   assert.match(await checklist.textContent(),/127 requirements/)
   await visit()
-  const stats=page.locator('.flow + .project-stats')
+  const stats=page.getByRole('list',{name:'Standard at a glance'})
   assert.deepEqual(await stats.locator('b').allTextContents(),[String(people),'127',String(domains)])
   assert.deepEqual(await stats.locator('a').evaluateAll(links=>links.map(link=>link.href)),[
     url+'contributors/',checklistURL,url+'standard/#domains'
   ])
   assert.equal(await stats.locator('time').getAttribute('datetime'),'2027-02-01')
-  for(const width of [1440,721,720,390,320]){
+  assert.equal(await stats.locator('a').nth(1).getAttribute('target'),'_blank')
+})
+
+test('the postage stamp clears the intro and moves below the diagram on smaller screens',async()=>{
+  await visit()
+  for(const width of [1920,1440,1280,1080,1079,900,721,720,390,320]){
     await page.setViewportSize({width,height:900})
-    const rows=await stats.locator('li').evaluateAll(items=>new Set(items.map(el=>el.offsetTop)).size)
-    assert.equal(rows,width>720?1:2)
+    const {rows,fits,above,below}=await page.locator('.stamp').evaluate(stamp=>{
+      const box=s=>document.querySelector(s).getBoundingClientRect()
+      const links=[...stamp.querySelectorAll('a')]
+      const rows=new Set(links.map(a=>a.parentElement.offsetTop)).size
+      const rect=stamp.getBoundingClientRect()
+      const range=document.createRange()
+      range.selectNodeContents(document.querySelector('.intro p'))
+      return {
+        rows,
+        fits:rect.left>=0 && rect.right<=innerWidth && links.every(a=>
+          a.offsetHeight>=32 && a.scrollWidth<=a.clientWidth && a.scrollHeight<=a.clientHeight+1),
+        above:rect.top>box('.hero h1').bottom && rect.bottom<box('.flow').top &&
+          rect.right<Math.min(range.getBoundingClientRect().left,box('.intro .primary').left),
+        below:rect.top>box('.flow').bottom && rect.bottom<box('#protocol').top
+      }
+    })
+    assert.equal(rows,width>=1080?3:1,'stamp rows at '+width)
+    assert.ok(fits && (width>=1080?above:below),'stamp spacing at '+width)
   }
 })
 

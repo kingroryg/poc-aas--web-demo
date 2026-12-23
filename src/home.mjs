@@ -30,19 +30,23 @@ const talk = (start,speaker,title) => linkOut(
    </svg><span>${title}<small>${speaker}</small></span>`, 'talk')
 
 export function home(contributorCount){
-  return `<div class="intro">
+  return `<div class="hero">
     <h1>Can you verify what <em>your AI agent did?</em></h1>
-    <p>Proof-of-Control is an open standard for checking whether AI agents stayed within their limits.</p>
-    <div class="actions">${linkOut(draft,'<span data-review-label="Read and comment">Read the draft</span>','button primary')}<a class="button" href="#protocol">How it works ${arrow('down')}</a></div>
-    ${reviewDeadline}
+    <div class="intro">
+      <p>Proof-of-Control is an open standard for checking whether AI agents stayed within their limits.</p>
+      <div class="actions">${linkOut(draft,'<span data-review-label="Read and comment">Read the draft</span>','button primary')}<a class="button" href="#protocol">How it works ${arrow('down')}</a></div>
+      ${reviewDeadline}
+    </div>
+    ${diagram()}
+    <div class="stamp">
+      <ul class="project-stats" aria-label="Standard at a glance">
+        <li><a href="./contributors/"><b>${contributorCount}</b> <span>contributors</span></a></li>
+        <li><a href="${checklist.url}" ${external}><b>${checklist.requirements}</b> <span>requirements</span></a></li>
+        <li><a href="./standard/#domains"><b>6</b> <span>domains</span></a></li>
+        <li>v1.0 target <time datetime="2027-02-01">Feb 1, 2027</time></li>
+      </ul>
+    </div>
   </div>
-  ${diagram()}
-  <ul class="project-stats" aria-label="Standard at a glance">
-    <li><a href="./contributors/"><b>${contributorCount}</b> <span>contributors</span></a></li>
-    <li><a href="${checklist.url}" ${external}><b>${checklist.requirements}</b> <span>requirements</span></a></li>
-    <li><a href="./standard/#domains"><b>6</b> <span>domains</span></a></li>
-    <li><time datetime="2027-02-01">Feb 1, 2027</time> <span>target for version 1.0</span></li>
-  </ul>
   <section class="manual-section" id="protocol">
     ${chapter(1,'How it works')}
     <div class="section-copy">
