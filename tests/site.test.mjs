@@ -151,9 +151,12 @@ test('the homepage draft link stays available when an open tab crosses local mid
   await p.goto(url)
   const button=p.locator('.intro .primary')
   const href=await button.getAttribute('href')
+  const diagramGap=()=>p.locator('.flow').evaluate(el=>el.getBoundingClientRect().top-document.querySelector('.intro').getBoundingClientRect().bottom)
+  const gapBefore=await diagramGap()
   assert.equal(await button.textContent(),'Read and comment')
   await p.clock.runFor(1000)
   assert.equal(await p.locator('.review-note').isVisible(),false)
+  assert.equal(await diagramGap(),gapBefore)
   assert.equal(await button.textContent(),'Read the draft')
   assert.equal(await button.getAttribute('href'),href)
   assert.equal(await p.locator('#get-involved [data-review-label]').textContent(),'Read the v1.0 draft')
@@ -560,14 +563,16 @@ test('the gateway denial stays legible alongside the altered record copy',async 
     await p.clock.runFor(delay)
     for(const width of widths){
       await p.setViewportSize({width,height:900})
-      const gap=await p.evaluate(()=>{
+      const {gap,clearance}=await p.evaluate(()=>{
         const copy=document.querySelector('.edit-content').getBoundingClientRect()
         const paper=document.querySelector('.stock')
         const matrix=paper.getScreenCTM(), length=paper.getTotalLength()
         const xs=Array.from({length:200},(_,i)=>paper.getPointAtLength(i*length/200).matrixTransform(matrix).x)
-        return Math.min(...xs)-copy.right
+        const clearance=paper.getBoundingClientRect().top-document.querySelector('.review-note').getBoundingClientRect().bottom
+        return {gap:Math.min(...xs)-copy.right,clearance}
       })
       assert.ok(gap>2,'gap between record and receipt at '+width+'px: '+gap)
+      assert.ok(clearance>=40,'gap between deadline and receipt at '+width+'px: '+clearance)
     }
   }
   await p.clock.runFor(10000)
