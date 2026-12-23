@@ -1,7 +1,9 @@
 import { hash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-const cssVersion = hash('sha256',readFileSync('public/style.css')).slice(0,12)
+const versioned = file => file+'?v='+hash('sha256',readFileSync('public/'+file)).slice(0,12)
+const stylesheet = versioned('style.css')
+const animation = versioned('flow.js')
 
 export const github = 'https://github.com/LFDT-ProofOfControl/ov-poc-standard'
 export const draft = 'https://docs.google.com/document/d/1EiiGDwLXvMxoSHp3Ru56AhR2u9gNd-6Fjs_CKZ4kU-w/edit?tab=t.uxpkscqh0nij'
@@ -45,7 +47,7 @@ export function layout(page,content) {
 <link rel="icon" type="image/svg+xml" sizes="any" href="${mark}">
 <link rel="preload" href="${root}fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${root}fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${root}style.css?v=${cssVersion}">
+<link rel="stylesheet" href="${root}${stylesheet}">
 <noscript><style>
   .menu, .directory-tools, .js-only {display:none}
   @media(max-width:900px){
@@ -53,7 +55,7 @@ export function layout(page,content) {
     .site-header nav{display:flex;flex-wrap:wrap;gap:0 18px;width:100%;order:3}
   }
 </style></noscript>
-${home?'<script src="./flow.js" defer></script>':''}
+${home?`<script src="./${animation}" defer></script>`:''}
 ${page==='contributors'?'<script src="../voices.js" defer></script>':''}
 <script src="${root}app.js" defer></script>
 </head>

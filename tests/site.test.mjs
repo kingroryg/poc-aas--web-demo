@@ -483,15 +483,17 @@ test('reduced motion shows the altered delete result and links to How it works',
   await page.waitForURL('**/#protocol')
 })
 
-test('a browser without signing support prints an unchecked receipt',async t=>{
+test('a browser without signing support shows and announces unavailable verification',async t=>{
   const p=await browser.newPage({reducedMotion:'reduce'})
   t.after(()=>p.close())
   p.on('pageerror',error=>errors.push(error.message))
   await p.addInitScript(()=>Object.defineProperty(crypto,'subtle',{value:undefined}))
   await p.goto(url)
-  await p.locator('.printer[aria-label*="changed from Denied to Allowed. Signature check unavailable"]').waitFor()
+  await p.locator('.flow[data-signature="unavailable"]').waitFor()
+  const label='The copy of the delete record changed from Denied to Allowed. Signature verification unavailable.'
+  assert.equal(await p.getByRole('img',{name:label,exact:true}).count(),1)
   assert.equal(await p.locator('.print-decision').textContent(),'ALTERED')
-  assert.equal(await p.locator('.print-signature').textContent(),'UNCHECKED')
+  assert.equal(await p.locator('.print-signature').textContent(),'UNVERIFIED')
 })
 
 test('the header, footer and favicon share the same mark with the local Jost wordmark',async()=>{

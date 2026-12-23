@@ -127,14 +127,14 @@ function setupPlayback(flow,sequence) {
     if(printedReceipt===receipt) return
     printedReceipt=receipt
     const {entry,valid,altered}=receipt
-    const stamp = valid===null ? 'UNCHECKED' : valid ? 'SIG VALID' : 'SIG INVALID'
+    const stamp = valid===null ? 'UNVERIFIED' : valid ? 'SIG VALID' : 'SIG INVALID'
     find('.print-action').textContent=altered?'RECORD':entry.action.toUpperCase()
     find('.print-decision').textContent=altered?'ALTERED':entry.decision.toUpperCase()
     find('.print-signature').textContent=stamp
     const mark=valid===false ? 'M-7 -7 7 7M-7 7 7 -7' : valid===null ? 'M-8 0H8' : 'M-9 0 -3 6 10 -8'
     find('.seal path').setAttribute('d',mark)
     flow.dataset.signature = valid===null?'unavailable':valid?'valid':'invalid'
-    const status = valid===null?'Signature check unavailable':valid?'Signature valid':'Signature invalid'
+    const status = valid===null?'Signature verification unavailable':valid?'Signature valid':'Signature invalid'
     const summary=altered ? 'The copy of the delete record changed from '+receipt.event.decision+' to '+entry.decision : entry.action+' '+entry.decision.toLowerCase()
     find('.printer').setAttribute('aria-label',summary+'. '+status+'.')
   }

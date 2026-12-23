@@ -12,7 +12,7 @@ Run `npm test` with Chrome installed. To use another Chromium executable, set `C
 
 The [GitHub Pages site](https://smunshi.net/poc-aas--web-demo/) rebuilds on pushes to `main` via `.github/workflows/pages.yml`. The workflow publishes only `dist/`.
 
-The build updates the stylesheet URL on all four pages whenever `public/style.css` changes so browsers fetch the new styles.
+The build versions the stylesheet and homepage animation URLs by file content so browsers fetch updates to `public/style.css` and `public/flow.js`.
 
 Run `npm run build` and serve the contents of `dist/` over HTTPS. The build itself uses only Node.js. Use a static host that serves each directory’s `index.html`. Links are relative so the site can live at the root or under `/poc-aas--web-demo/`. The deployed site needs no server-side application. Use `npm run preview` to check an existing build.
 
@@ -35,4 +35,4 @@ Run `npm run build` and serve the contents of `dist/` over HTTPS. The build itse
 
 The browser generates a temporary ECDSA key pair. A simulated gateway allows the read and blocks deletion. The recorder signs both sample events. The verifier uses the public key to check each record. Altering a decision changes only the copy presented to the verifier. The original decision and signature stay intact.
 
-The demo illustrates record integrity. It never reads files, connects to an agent, or proves a real event occurred. Web Crypto signing requires HTTPS or localhost. Without it the receipt says “Unchecked”. For the standard’s evidence requirements see [Chapter 7](https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/0.1/en/0x10-C07-Evidence-Generation-and-Properties.md) and [the four tiers in Chapter 8](https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/0.1/en/0x10-C08-Verifiability-Tiers.md).
+The demo illustrates record integrity. It never reads files, connects to an agent, or proves a real event occurred. Web Crypto signing requires HTTPS or localhost. If the browser cannot sign or verify the record, the receipt says “UNVERIFIED” and its accessible description includes “Signature verification unavailable.” For the standard’s evidence requirements see [Chapter 7](https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/0.1/en/0x10-C07-Evidence-Generation-and-Properties.md) and [the four tiers in Chapter 8](https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/0.1/en/0x10-C08-Verifiability-Tiers.md).
