@@ -378,6 +378,9 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
   .footer-content {gap:1em}
 }
 @media (max-width:400px) {
+  .intro .actions {gap:10px}
+  .intro .primary {flex:1.2;white-space:nowrap}
+  .intro .actions .button {font-size:clamp(15px,4.15vw,17px);gap:.25em}
   #protocol .section-copy p {font-size:max(17px,5.25vw)}
 }
 @media (max-width:360px) {

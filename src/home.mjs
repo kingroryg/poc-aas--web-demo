@@ -33,7 +33,7 @@ export function home(){
   return `<div class="intro">
     <h1>Can you verify what <em>your AI agent did?</em></h1>
     <p>Proof-of-Control is an open standard for checking whether AI agents stayed within their limits.</p>
-    <div class="actions">${linkOut(draft,'Read the draft','button primary')}<a class="button" href="#protocol">How it works ${arrow('down')}</a></div>
+    <div class="actions">${linkOut(draft,'<span data-review-label="Read and comment">Read the draft</span>','button primary')}<a class="button" href="#protocol">How it works ${arrow('down')}</a></div>
     ${reviewDeadline}
   </div>
   ${diagram()}

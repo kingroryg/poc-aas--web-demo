@@ -133,12 +133,30 @@ test('the comment invitation expires after December 31 without removing the draf
     for(const path of ['','standard/']){
       await p.goto(url+path)
       assert.equal(await p.locator('.review-note').isVisible(),during)
-      assert.equal(await p.locator('[data-review-label]').innerText(),during?'Comment on the v1.0 draft':'Read the v1.0 draft')
+      assert.equal(await p.locator('.primary').textContent(),during && !path?'Read and comment':'Read the draft')
+      const invitation=p.locator('.ruled-links a:has([data-review-label])')
+      assert.equal(await invitation.innerText(),during?'Comment on the v1.0 draft':'Read the v1.0 draft')
       const draft=await p.locator('.primary').getAttribute('href')
       assert.match(draft,/docs.google.com/)
-      assert.equal(await p.locator('a:has([data-review-label])').getAttribute('href'),draft)
+      assert.equal(await invitation.getAttribute('href'),draft)
     }
   }
+})
+
+test('the homepage draft link stays available when an open tab crosses local midnight',async t=>{
+  const p=await browser.newPage({reducedMotion:'reduce',timezoneId:'America/Los_Angeles'})
+  t.after(()=>p.close())
+  await p.clock.install({time:new Date('2027-01-01T07:59:00Z')})
+  await p.clock.pauseAt(new Date('2027-01-01T07:59:59Z'))
+  await p.goto(url)
+  const button=p.locator('.intro .primary')
+  const href=await button.getAttribute('href')
+  assert.equal(await button.textContent(),'Read and comment')
+  await p.clock.runFor(1000)
+  assert.equal(await p.locator('.review-note').isVisible(),false)
+  assert.equal(await button.textContent(),'Read the draft')
+  assert.equal(await button.getAttribute('href'),href)
+  assert.equal(await p.locator('#get-involved [data-review-label]').textContent(),'Read the v1.0 draft')
 })
 
 test('the carousel loops by keyboard with no movement in reduced motion or shift in search',async()=>{

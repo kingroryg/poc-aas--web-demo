@@ -28,12 +28,18 @@ document.addEventListener('focusin',event=>{
 const notice=document.querySelector('.review-note')
 if(notice){
   const [year,month,day]=notice.querySelector('time').dateTime.split('-').map(Number)
-  if(new Date()<new Date(year,month-1,day+1)){
-    notice.hidden=false
-    for(const label of document.querySelectorAll('[data-review-label]')){
-      label.textContent=label.dataset.reviewLabel
+  const closesAt=new Date(year,month-1,day+1).getTime()
+  const labels=[...document.querySelectorAll('[data-review-label]')].map(el=>[el,el.textContent])
+  function updateReview(){
+    const remaining=closesAt-Date.now()
+    notice.hidden=remaining<=0
+    for(const [label,defaultText] of labels){
+      label.textContent=remaining>0 ? label.dataset.reviewLabel : defaultText
     }
+    // Update open tabs at midnight without exceeding the browser's timer limit.
+    if(remaining>0) setTimeout(updateReview,Math.min(remaining,86400000))
   }
+  updateReview()
 }
 
 async function animationRecords(){
