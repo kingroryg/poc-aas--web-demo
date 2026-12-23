@@ -21,7 +21,7 @@ export function standard() {
   return `
     <div class="page-intro">
       <h1>The <em>standard</em></h1>
-      <p>What to capture when an agent acts and how an independent reviewer can check it.</p>
+      <p>What to capture when an agent acts and how an independent reviewer can verify it.</p>
       <div class="actions">${linkOut(draft,'Read the draft','button primary')}${linkOut(github,'View on GitHub','button')}</div>
       ${reviewDeadline}
     </div>
