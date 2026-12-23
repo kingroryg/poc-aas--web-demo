@@ -443,6 +443,23 @@ test('a touch swipe follows the finger and settles on the adjacent speaker',asyn
   assert.equal(await p.evaluate(()=>scrollY),0)
 })
 
+test('co-chairs appear before the review board and can be filtered by group and name',async()=>{
+  await visit('contributors/',390)
+  const groups=page.locator('.directory-group')
+  assert.match(await groups.first().locator('h2').textContent(),/Co-chairs$/)
+  assert.match(await groups.nth(1).locator('h2').textContent(),/Distinguished Review Board$/)
+  await page.locator('select').selectOption({label:'Co-chairs'})
+  const shown=page.locator('.directory-group li:visible a')
+  assert.deepEqual(await shown.evaluateAll(links=>links.map(a=>[a.querySelector('strong').textContent,a.href,a.target])),[
+    ['Ken Huang','https://www.linkedin.com/in/kenhuang8/','_blank'],
+    ['Tricia Wang','https://www.linkedin.com/in/triciawang/','_blank']
+  ])
+  assert.equal(await page.locator('#count').textContent(),'2 people')
+  await page.getByRole('searchbox').fill('wang')
+  assert.deepEqual(await shown.locator('strong').allTextContents(),['Tricia Wang'])
+  assert.equal(await page.locator('#count').textContent(),'1 person')
+})
+
 test('directory filters combine and reset, and FAQ disclosures open by keyboard',async()=>{
   await visit('contributors/',390)
   const entries=page.locator('.directory-group li:visible')
@@ -450,7 +467,7 @@ test('directory filters combine and reset, and FAQ disclosures open by keyboard'
   assert.ok(total>100)
   await page.locator('input').fill('schneier')
   assert.equal(await entries.count(),1)
-  await page.locator('select').selectOption('2')
+  await page.locator('select').selectOption({label:'Founding Contributors'})
   assert.equal(await entries.count(),0)
   await page.locator('.no-results button').click()
   assert.equal(await entries.count(),total)
@@ -476,7 +493,7 @@ test('organization choices filter by full affiliation and work with group and te
     await page.setViewportSize({width,height:850})
     assert.ok(await options.evaluateAll(nodes=>nodes.every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth)))
   }
-  await group.selectOption('0')
+  await group.selectOption({label:'Distinguished Review Board'})
   for(const label of labels){
     await page.getByRole('button',{name:label,exact:true}).press('Enter')
     assert.equal(await options.count(),0)
@@ -491,7 +508,7 @@ test('organization choices filter by full affiliation and work with group and te
   }
   await page.getByRole('button',{name:'Scale AI',exact:true}).click()
   assert.equal(await shown.count(),1)
-  await group.selectOption('0')
+  await group.selectOption({label:'Distinguished Review Board'})
   assert.equal(await shown.count(),0)
   await page.getByRole('button',{name:'Clear filters'}).click()
   assert.equal(await shown.count(),roles.length)

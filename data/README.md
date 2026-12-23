@@ -1,8 +1,8 @@
 # Contributor directory
 
-The directory is a snapshot of the [Advanced AI Society project page](https://advancedaisociety.org/proof-of-control) taken on December 20, 2026. Each entry includes the public name, role, group, and external profile from that page. Order within the three groups matches the source. Edit `contributors.json` and rebuild when membership changes.
+The directory starts with the two co-chairs from the reviewer’s `proof-of-control-contributors.csv`. The other 136 entries follow the [Advanced AI Society project page](https://advancedaisociety.org/proof-of-control) as of December 20, 2026, preserving the order of the three original groups. Edit `contributors.json` and rebuild when membership changes.
 
-The `portrait` field points to a local file under `public/portraits/`. All 136 photos came from the contributor section of the same page. Each photo matched both the person's name and profile URL. The source site served the original `/headshots/proof-of-control/` images as 96 × 96 WebP thumbnails through its image optimizer.
+The `portrait` field points to a local file under `public/portraits/`. The Society’s image optimizer supplied 96 × 96 WebP thumbnails from the two co-chair photo links in the CSV and the original directory’s `/headshots/proof-of-control/` images. Ken Huang’s directory thumbnail is `ken-huang-96.webp`. His testimonial uses the larger `ken-huang.webp`.
 
 `organizations.json` lists the selected affiliations in display order. The directory shows an organization only when its full name appears in a contributor’s role. Selecting one searches all groups, and visitors can then narrow the results by group or edit the search.
 
