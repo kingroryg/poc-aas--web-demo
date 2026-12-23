@@ -30,7 +30,7 @@ export function layout(page,content) {
   const [title,description] = meta[page]
   const mark = root+'mark.svg?v=2'
   const brand = `<a class="brand" href="${root}"><img src="${mark}" width="84" height="80" alt="">Proof-of-Control</a>`
-  const links = [['overview','Overview',root],['protocol','Protocol',home?'#protocol':root+'#protocol'],['standard','Standard',root+'standard/'],['contributors','Contributors',root+'contributors/'],['faq','FAQ',root+'faq/']]
+  const links = [['overview','Overview',root],['protocol','How it works',home?'#protocol':root+'#protocol'],['standard','Standard',root+'standard/'],['contributors','Contributors',root+'contributors/'],['faq','FAQ',root+'faq/']]
   const nav = (footer=false) => links
     .filter(([id])=>footer || (id!=='overview' && id!=='protocol'))
     .map(([id,name,href])=>`<a href="${href}"${id===page?' aria-current="page"':''}>${name}</a>`).join('')
