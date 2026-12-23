@@ -316,9 +316,52 @@ test('directory filters combine and reset, and FAQ disclosures open by keyboard'
   assert.ok(await page.locator('details[open] a').isVisible())
 })
 
+test('organization choices filter by full affiliation and work with group and text search',async()=>{
+  await visit('contributors/',390)
+  const toggle=page.locator('.organizations summary')
+  const options=page.locator('.organizations button:visible')
+  const shown=page.locator('.directory-group li:visible')
+  const roles=await shown.locator('span').allTextContents()
+  const search=page.getByRole('searchbox')
+  const group=page.locator('.directory-tools select')
+  assert.equal(await options.count(),0)
+  await toggle.press('Enter')
+  const labels=await options.allTextContents()
+  assert.equal(labels.length,24)
+  assert.deepEqual(labels,[...new Set(labels)].sort((a,b)=>a.localeCompare(b,'en')))
+  for(const width of [320,390,720,721,900,901,1280]){
+    await page.setViewportSize({width,height:850})
+    assert.ok(await options.evaluateAll(nodes=>nodes.every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth)))
+  }
+  await group.selectOption('0')
+  for(const label of labels){
+    await page.getByRole('button',{name:label,exact:true}).press('Enter')
+    assert.equal(await options.count(),0)
+    assert.ok(await toggle.evaluate(el=>el===document.activeElement))
+    assert.equal(await search.inputValue(),label)
+    assert.equal(await group.inputValue(),'')
+    const expected=roles.filter(role=>role.includes(label))
+    assert.ok(expected.length,label)
+    assert.deepEqual(await shown.locator('span').allTextContents(),expected,label)
+    assert.equal(await page.locator('#count').textContent(),expected.length+(expected.length===1?' person':' people'))
+    await toggle.press('Space')
+  }
+  await page.getByRole('button',{name:'Scale AI',exact:true}).click()
+  assert.equal(await shown.count(),1)
+  await group.selectOption('0')
+  assert.equal(await shown.count(),0)
+  await page.getByRole('button',{name:'Clear filters'}).click()
+  assert.equal(await shown.count(),roles.length)
+  await search.fill('scale ai')
+  assert.equal(await shown.count(),1)
+  await search.fill('schneier')
+  assert.match(await shown.innerText(),/Schneier/)
+})
+
 test('axe accessibility checks across the four pages',async()=>{
   for(const route of routes){
     await visit(route)
+    if(route==='contributors/') await page.locator('.organizations summary').click()
     const {violations}=await new AxeBuilder({page}).analyze()
     assert.deepEqual(violations.map(x=>[x.id,x.nodes[0].target]),[],route)
   }

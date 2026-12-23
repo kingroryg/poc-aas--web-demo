@@ -75,19 +75,49 @@ async function animationRecords(){
 function setupDirectory(){
   const input = document.querySelector('.search input')
   const select = document.querySelector('.directory-tools select')
+  const picker = document.querySelector('.organizations')
   const reset = document.querySelector('.no-results button')
   const normalize = s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')
+  const phrase = s=>' '+normalize(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' '
   const groups = [...document.querySelectorAll('.directory-group')].map(section=>({
-    section,rows:[...section.querySelectorAll('li')].map(el=>({el,text:normalize(el.textContent)}))
+    section,rows:[...section.querySelectorAll('li')].map(el=>({
+      el,text:normalize(el.textContent),role:phrase(el.querySelector('span').textContent)
+    }))
   }))
+  // Match a complete organization in the published role. A search for
+  // “Scale AI” must not include people who mention “AI” and “Scale” separately.
+  const people = groups.flatMap(group=>group.rows)
+  const organizations = new Map()
+  for(const button of picker.querySelectorAll('button')){
+    const name=button.textContent
+    const term=phrase(name)
+    const matches=new Set(people.filter(person=>person.role.includes(term)).map(person=>person.el))
+    if(!matches.size){
+      button.closest('li').hidden=true
+      continue
+    }
+    organizations.set(normalize(name),matches)
+    button.addEventListener('click',()=>{
+      input.value=name
+      select.value=''
+      picker.open=false
+      filter()
+      picker.querySelector('summary').focus({preventScroll:true})
+      document.querySelector('.directory').scrollIntoView({block:'start',behavior:'instant'})
+    })
+  }
+  picker.hidden=!organizations.size
   function filter(){
-    const words = normalize(input.value.trim()).split(/\s+/)
+    const query = normalize(input.value.trim())
+    const members = organizations.get(query)
+    const words = query.split(/\s+/)
     let total=0
     groups.forEach(({section,rows})=>{
       let count=0
       const match = !select.value || select.value===section.dataset.group
       rows.forEach(({el,text})=>{
-        el.hidden= !match || !words.every(word=>text.includes(word))
+        const found=members ? members.has(el) : words.every(word=>text.includes(word))
+        el.hidden=!match || !found
         if(!el.hidden) count++
       })
       section.hidden=!count

@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import {arrow, chapter, checklist, draft, github, join, linkOut, repo, society, external, reviewDeadline} from './layout.mjs'
 
 const voices = JSON.parse(readFileSync('data/perspectives.json','utf8'))
+const organizations = JSON.parse(readFileSync('data/organizations.json','utf8'))
 const sections = JSON.parse(readFileSync('data/standard.json','utf8'))
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const chapterLink = number => repo('0.1/en/0x10-C'+String(number).padStart(2,'0')+'-'+sections[number-1][2]+'.md')
@@ -118,6 +119,11 @@ export function contributors(people){
         <select aria-label="Contributor group"><option value="">All groups</option>${groups.map((name,i)=>`<option value="${i}">${name}</option>`).join('')}</select>
         <span class="code" id="count" role="status">${people.length} people</span>
       </div>
+      <details class="organizations" hidden>
+        <summary><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10h16"/><path d="M10 2v16"/></svg>Browse by organization</summary>
+        <p>Contributors participate as individuals.</p>
+        <ul>${organizations.map(name=>`<li><button type="button">${escape(name)}</button></li>`).join('')}</ul>
+      </details>
       <div class="no-results" hidden><p>No matches.</p><button class="text-button">Clear filters</button></div>
       ${groups.map((name,i)=>`<section class="manual-section directory-group" data-group="${i}">
         ${chapter(i+1,name)}

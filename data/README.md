@@ -4,6 +4,8 @@ The directory is a snapshot of the [Advanced AI Society project page](https://ad
 
 The `portrait` field points to a local file under `public/portraits/`. All 136 photos came from the contributor section of the same page. Each photo matched both the person's name and profile URL. The source site served the original `/headshots/proof-of-control/` images as 96 × 96 WebP thumbnails through its image optimizer.
 
+`organizations.json` lists the selected affiliations in display order. The directory shows an organization only when its full name appears in a contributor’s role. Selecting one searches all groups, and visitors can then narrow the results by group or edit the search.
+
 ## Perspectives
 
 Each entry in `perspectives.json` quotes the speaker directly. Check every excerpt against the [Society’s full statements](https://advancedaisociety.org/proof-of-control#voices) and keep each speaker’s name, role and profile with their words. The ellipsis in Ken Huang’s excerpt marks the passage between his opening and closing sentences. These statements are separate from membership in the contributor directory.
