@@ -1,5 +1,7 @@
 import { before, after, test } from 'node:test'
 import assert from 'node:assert/strict'
+import { hash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { AxeBuilder } from '@axe-core/playwright'
 import { createServer } from 'vite'
@@ -55,6 +57,15 @@ test('all internal links and fragments resolve, and page headings fit',async()=>
     const [path,fragment]=href.split('#')
     assert.ok(ids.has(path),href)
     if(fragment) assert.ok(ids.get(path).includes(fragment),href)
+  }
+})
+
+test('each page requests the stylesheet version shipped in this build',async()=>{
+  const version=hash('sha256',readFileSync('dist/style.css')).slice(0,12)
+  for(const route of routes){
+    await visit(route)
+    const href=await page.locator('link[rel="stylesheet"]').evaluate(link=>link.href)
+    assert.equal(href,url+'style.css?v='+version)
   }
 })
 
@@ -248,8 +259,10 @@ test('the homepage review board links to the co-chairs and contributor directory
     return imgs.map(img=>img.src)
   })
   assert.equal(new Set(photos).size,6)
-  for(const width of [320,390,900,901,1280,1920]){
+  for(const width of [320,390,900,901,1280,1832,1920]){
     await page.setViewportSize({width,height:900})
+    const rows=await meet.locator('img').evaluateAll(imgs=>new Set(imgs.map(img=>img.offsetTop)).size)
+    assert.equal(rows,1,'portraits stay in one row at '+width+'px')
     const faces=await meet.locator('.faces').boundingBox()
     const label=await meet.locator('.inline').boundingBox()
     assert.ok(width<=900 ? label.x>=faces.x+faces.width : label.y>=faces.y+faces.height)

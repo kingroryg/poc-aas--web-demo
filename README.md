@@ -12,6 +12,8 @@ Run `npm test` with Chrome installed. To use another Chromium executable, set `C
 
 The [GitHub Pages site](https://smunshi.net/poc-aas--web-demo/) rebuilds on pushes to `main` via `.github/workflows/pages.yml`. The workflow publishes only `dist/`.
 
+The build updates the stylesheet URL on all four pages whenever `public/style.css` changes so browsers fetch the new styles.
+
 Run `npm run build` and serve the contents of `dist/` over HTTPS. The build itself uses only Node.js. Use a static host that serves each directory’s `index.html`. Links are relative so the site can live at the root or under `/poc-aas--web-demo/`. The deployed site needs no server-side application. Use `npm run preview` to check an existing build.
 
 ## Edit
