@@ -1,6 +1,6 @@
 import { timeline } from './timeline.mjs'
 import { definitions, terminal, recorder, printer } from './figure.mjs'
-import { chapter, arrow, checklist, external, linkOut, draft, join, society, reviewDeadline } from './layout.mjs'
+import { chapter, arrow, checklist, external, linkOut, draft, github, repo, join, society, reviewDeadline } from './layout.mjs'
 
 const stages = [
   [terminal,'Agent activity'],
@@ -55,15 +55,28 @@ export function home(contributorCount){
     ${timeline()}
     <a href="./standard/#tiers" class="inline" id="verifiability-tiers">Compare the four tiers ${arrow('right')}</a>
   </section>
+  <section class="manual-section" id="github">
+    ${chapter(2,'Explore on GitHub')}
+    <div class="section-copy">
+      <div class="ruled-links">
+        ${linkOut(github+'/tree/master/0.1/en','Read the requirements')}
+        ${linkOut(repo('impl/README.md'),'Run the reference implementation')}
+        ${linkOut(checklist.url,'Use the audit checklist')}
+        ${linkOut(repo('mappings/README.md'),'See how it maps to NIST, ISO and SOC 2')}
+        ${linkOut(repo('paper/README.md'),'Read the research paper')}
+        ${linkOut(repo('CONTRIBUTING.md'),'Contribute')}
+      </div>
+    </div>
+  </section>
   <section class="manual-section" id="talks">
-    ${chapter(2,'Watch the talks')}
+    ${chapter(3,'Watch the talks')}
     <div class="ruled-links">
       ${talk(4065,'Tricia Wang','What is Proof-of-Control?')}
       ${talk(4991,'Jim Schwoebel','What could Proof-of-Control have shown in the OpenAI and Hugging Face incident?')}
     </div>
   </section>
   <section class="manual-section" id="get-involved">
-    ${chapter(3,'Review the draft')}
+    ${chapter(4,'Review the draft')}
     <div class="ruled-links">
       ${linkOut(draft,'<span data-review-label="Comment on the v1.0 draft">Read the v1.0 draft</span>')}
       ${linkOut(join,'<span id="founding-contributors">Apply as a founding contributor <small>Individuals · Google sign-in required</small></span>')}

@@ -95,10 +95,8 @@ test('homepage figures match the directory, audit checklist and six domains',asy
   const people=await page.locator('.directory-group li').count()
   await visit('standard/')
   const domains=await page.locator('#domains .requirements a').count()
-  const checklist=page.getByRole('link',{name:/Audit checklist/})
-  const checklistURL=await checklist.getAttribute('href')
-  assert.match(await checklist.textContent(),/127 requirements/)
   await visit()
+  const checklistURL=await page.getByRole('link',{name:'Use the audit checklist'}).getAttribute('href')
   const stats=page.getByRole('list',{name:'Standard at a glance'})
   assert.deepEqual(await stats.locator('b').allTextContents(),[String(people),'127',String(domains)])
   assert.deepEqual(await stats.locator('a').evaluateAll(links=>links.map(link=>link.href)),[
@@ -165,7 +163,30 @@ test('the four-stage timeline changes direction and the two talks open at their 
     'https://www.youtube.com/live/hE4DxdODw58?t=4065','https://www.youtube.com/live/hE4DxdODw58?t=4991'
   ])
   assert.equal(await page.locator('iframe').count(),0)
-  assert.equal(await page.locator('.overview .manual-section').count(),3)
+})
+
+test('GitHub resources follow the timeline and Standard keeps the evidence schemas',async()=>{
+  const github='https://github.com/LFDT-ProofOfControl/ov-poc-standard/'
+  const expected=[
+    'tree/master/0.1/en',
+    'blob/master/impl/README.md',
+    'blob/master/0.1/en/0x94-Appendix-E_Audit-Checklist.md',
+    'blob/master/mappings/README.md',
+    'blob/master/paper/README.md',
+    'blob/master/CONTRIBUTING.md'
+  ].map(path=>github+path)
+  const chapters=()=>page.locator('.manual-section').evaluateAll(sections=>sections.map(el=>el.id))
+  await visit()
+  assert.deepEqual(await chapters(),['protocol','github','talks','get-involved'])
+  const links=page.locator('#github a')
+  assert.deepEqual(await links.evaluateAll(rows=>rows.map(a=>a.href)),expected)
+  assert.ok(await links.evaluateAll(rows=>rows.every(a=>a.target==='_blank' && a.relList.contains('noopener'))))
+  await visit('standard/')
+  assert.deepEqual(await chapters(),['tiers','domains','evidence','draft'])
+  const remaining=await page.locator('main a').evaluateAll(rows=>rows.map(a=>a.href))
+  assert.deepEqual(remaining.filter(href=>expected.includes(href)),[])
+  assert.equal(await page.locator('#evidence').getByRole('link',{name:'Evidence schemas'}).getAttribute('href'),
+    github+'blob/master/schema/README.md')
 })
 
 test('the comment invitation expires after December 31 without removing the draft',async t=>{

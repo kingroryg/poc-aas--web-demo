@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {arrow, chapter, checklist, draft, github, join, linkOut, repo, society, external, reviewDeadline} from './layout.mjs'
+import {arrow, chapter, draft, github, join, linkOut, repo, society, external, reviewDeadline} from './layout.mjs'
 
 const voices = JSON.parse(readFileSync('data/perspectives.json','utf8'))
 const organizations = JSON.parse(readFileSync('data/organizations.json','utf8'))
@@ -42,22 +42,13 @@ export function standard() {
     </section>
     <section class="manual-section" id="evidence">
       ${chapter(3,'Evidence and scope')}
-      <div class="section-copy">${requirements(7,10)}</div>
-    </section>
-    <section class="manual-section" id="implementation">
-      ${chapter(4,'Build and test')}
       <div class="section-copy">
-        <div class="ruled-links">
-        ${linkOut(repo('impl/README.md'),'Reference implementations')}
-        ${linkOut(repo('schema/README.md'),'Evidence schemas')}
-        ${linkOut(checklist.url,`Audit checklist · v0.1 · ${checklist.requirements} requirements`)}
-        ${linkOut(repo('mappings/README.md'),'Mappings to other standards')}
-        ${linkOut(repo('paper/README.md'),'Research and experiments')}
-        </div>
+        ${requirements(7,10)}
+        ${linkOut(repo('schema/README.md'),'Evidence schemas','inline')}
       </div>
     </section>
     <section class="manual-section" id="draft">
-      ${chapter(5,'Working draft')}
+      ${chapter(4,'Working draft')}
       <div class="section-copy">
         <div class="ruled-links">
         ${linkOut(draft,'<span data-review-label="Comment on the v1.0 draft">Read the v1.0 draft</span>')}

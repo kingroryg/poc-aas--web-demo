@@ -17,7 +17,7 @@ Run `npm run build` and serve the contents of `dist/` over HTTPS. The build itse
 ## Edit
 
 - `src/layout.mjs` contains shared navigation, page metadata, and official URLs.
-- `src/home.mjs` contains the overview, [talk chapter links](https://advancedaisociety.org/proof-of-control#talks) and contribution links. The comment notice comes from `src/layout.mjs`. After December 31, 2026 in the visitor’s time zone, the invitation disappears and the draft stays available.
+- `src/home.mjs` contains the overview, GitHub resources, [talk chapter links](https://advancedaisociety.org/proof-of-control#talks) and contribution links. The comment notice comes from `src/layout.mjs`. After December 31, 2026 in the visitor’s time zone, the invitation disappears and the draft stays available.
 - `src/timeline.mjs` renders the four stages and their illustrations, based on [How Proof-of-Control works](https://advancedaisociety.org/proof-of-control#how-it-works).
 - `src/pages.mjs` builds the standard, contributor directory and FAQ.
 - `public/voices.js` rotates the six entries in `data/perspectives.json` on the Contributors page. Once a slide settles, it stays for two seconds plus 0.4 seconds per word, with a nine-second minimum. Readers can pause, step through with the arrow keys or swipe. Reduced motion starts paused and changes slides instantly.
