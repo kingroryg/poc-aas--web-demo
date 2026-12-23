@@ -221,6 +221,11 @@ footer nav,.footer-resources {display:grid;align-content:start;justify-items:sta
 .talk .watch {width:1.55em;flex:none;color:var(--ink)}
 .talk span {flex:1;text-wrap:pretty}
 .talk:hover .watch {color:var(--link)}
+.meet {display:flex;flex-direction:column;align-items:start;gap:10px;width:fit-content;margin-top:clamp(15px,1.45vw,28px);padding-bottom:5px}
+.faces {display:flex;align-items:center}
+.faces img {border:2px solid var(--paper);width:clamp(33px,3.1vw,50px)}
+.faces img+img {margin-left:clamp(-13px,-.75vw,-8px)}
+.meet:is(:hover,:focus-visible) .inline,.contributors .page-intro p a:is(:hover,:focus-visible) {background:var(--soft);color:var(--ink)}
 @media(max-width:900px){
   .timeline {--gap:28px;--size:clamp(54px,15.5vw,74px);grid-template-columns:1fr;margin:10px 0 6px}
   .timeline li {padding-left:calc(var(--size) + 20px)}
@@ -231,15 +236,23 @@ footer nav,.footer-resources {display:grid;align-content:start;justify-items:sta
   .timeline h3 {margin:6px 0 4px;font-size:clamp(23px,6.1vw,29px)}
   .timeline .when {font-size:12px}
   #verifiability-tiers {margin-left:calc(clamp(54px,15.5vw,74px) + 20px)}
+  .meet {flex-direction:row;align-items:center;gap:12px;min-height:44px;margin-top:8px;flex-wrap:wrap}
+  .faces img {width:clamp(29px,7.6vw,41px)}
+  .faces img+img {margin-left:-8px}
+  .meet .inline {font-size:clamp(16px,4.25vw,19px)}
 }
 @media(max-width:580px){
   .manual-section>.ruled-links a {gap:.75em}
   .talk .watch {width:1.4em}
+  .faces img+img {margin-left:-9px}
 }
 @media(max-width:360px){
   .timeline li {padding-left:70px}
   .timeline .when {font-size:11px}
   #verifiability-tiers {margin-left:70px}
+  .meet {gap:7px}
+  .faces img {width:26px}
+  .meet .inline {font-size:15px}
 }
 
 /* Reference pages */
@@ -300,6 +313,8 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
 
 /* Contributor perspectives and directory */
 .contributors .page-intro {margin:clamp(30px,3.4vw,60px) auto clamp(32px,3vw,54px)}
+.contributors .page-intro p {max-width:27em;line-height:1.32}
+.contributors .page-intro p a {color:var(--link);text-decoration:underline;text-decoration-color:var(--shade);text-decoration-thickness:1px;text-underline-offset:.15em}
 .contribute {display:flex;gap:1.5em;align-items:center;justify-content:center;margin-top:1em}
 .contributors .page-intro small {margin-top:.6em}
 #voices {display:flex;flex-direction:column;padding:clamp(18px,1.7vw,32px) 0 clamp(12px,1vw,18px);border-block:1px solid var(--line);margin-bottom:clamp(28px,3.5vw,54px)}
@@ -353,6 +368,10 @@ details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
   .voice-bar .inline {font-size:16px}
 }
 @media(max-width:360px){
+  .contributors .page-intro {margin:14px 0}
+  .contributors .page-intro p {margin-top:.6em;font-size:18px;line-height:1.26}
+  #voices {padding-block:7px;margin-bottom:14px}
+  .voice-window {padding-block:5px}
   .voice-index {word-spacing:-.25em}
   .voice-controls button {width:40px}
 }

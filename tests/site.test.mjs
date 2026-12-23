@@ -226,6 +226,33 @@ test('the homepage draft link stays available when an open tab crosses local mid
   assert.equal(await p.locator('#get-involved [data-review-label]').textContent(),'Read the v1.0 draft')
 })
 
+test('the homepage review board links to the co-chairs and contributor directory',async()=>{
+  await visit('',390)
+  const meet=page.getByRole('link',{name:'Meet the contributors'})
+  await meet.scrollIntoViewIfNeeded()
+  const photos=await meet.locator('img').evaluateAll(async imgs=>{
+    await Promise.all(imgs.map(img=>img.decode()))
+    return imgs.map(img=>img.src)
+  })
+  assert.equal(new Set(photos).size,6)
+  for(const width of [320,390,900,901,1280,1920]){
+    await page.setViewportSize({width,height:900})
+    const faces=await meet.locator('.faces').boundingBox()
+    const label=await meet.locator('.inline').boundingBox()
+    assert.ok(width<=900 ? label.x>=faces.x+faces.width : label.y>=faces.y+faces.height)
+    assert.ok((await meet.boundingBox()).height>=44)
+  }
+  await meet.press('Enter')
+  await page.waitForURL(url+'contributors/')
+  const intro=page.locator('.page-intro p')
+  assert.match(await intro.innerText(),/Ken Huang and Tricia Wang co-chair/)
+  assert.deepEqual(await intro.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
+    'https://advancedaisociety.org/about','https://advancedaisociety.org/lab'
+  ])
+  const board=page.locator('.directory-group').filter({hasText:'Distinguished Review Board'})
+  assert.deepEqual(photos,await board.locator('img').evaluateAll(imgs=>imgs.map(img=>img.src)))
+})
+
 test('the carousel loops by keyboard with no movement in reduced motion or shift in search',async()=>{
   for(const width of [320,390,901,1440]){
     await visit('contributors/',width)

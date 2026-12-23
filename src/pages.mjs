@@ -1,10 +1,9 @@
 import {readFileSync} from 'node:fs'
-import {arrow, chapter, draft, github, join, linkOut, repo, society, external, reviewDeadline} from './layout.mjs'
+import {arrow, chapter, draft, escape, github, join, linkOut, repo, society, external, reviewDeadline} from './layout.mjs'
 
 const voices = JSON.parse(readFileSync('data/perspectives.json','utf8'))
 const organizations = JSON.parse(readFileSync('data/organizations.json','utf8'))
 const sections = JSON.parse(readFileSync('data/standard.json','utf8'))
-const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const chapterLink = number => repo('0.1/en/0x10-C'+String(number).padStart(2,'0')+'-'+sections[number-1][2]+'.md')
 const tierRows = [
   ['Assertion','The operator says the agent followed the rule.'],
@@ -97,6 +96,7 @@ export function contributors(people){
   const groups = [...new Set(people.map(p=>p.group))]
   return `<div class="page-intro">
       <h1><em>Contributors</em></h1>
+      <p>Ken Huang and Tricia Wang co-chair the working group at the <a href="${society}/about" ${external}>Advanced AI Society</a>’s <a href="${society}/lab" ${external}>Open Verification Lab</a>.</p>
       <div class="contribute">${linkOut(join,'Apply to join','inline')}${linkOut(repo('CONTRIBUTING.md'),'Contribution guide','inline')}</div>
       <small>Applications require Google sign-in.</small>
     </div>

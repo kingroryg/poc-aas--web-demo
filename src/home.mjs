@@ -1,6 +1,6 @@
 import { timeline } from './timeline.mjs'
 import { definitions, terminal, recorder, printer } from './figure.mjs'
-import { chapter, arrow, checklist, external, linkOut, draft, github, repo, join, society, reviewDeadline } from './layout.mjs'
+import { chapter, arrow, checklist, escape, external, linkOut, draft, github, repo, join, society, reviewDeadline } from './layout.mjs'
 
 const stages = [
   [terminal,'Agent activity'],
@@ -29,7 +29,8 @@ const talk = (start,speaker,title) => linkOut(
      <path d="M13 10l9 6-9 6z" fill="currentColor"/>
    </svg><span>${title}<small>${speaker}</small></span>`, 'talk')
 
-export function home(contributorCount){
+export function home(people){
+  const board=people.filter(p=>p.group==='Distinguished Review Board' && p.portrait).slice(0,6)
   return `<div class="hero">
     <h1>Can you verify what <em>your AI agent did?</em></h1>
     <div class="intro">
@@ -40,7 +41,7 @@ export function home(contributorCount){
     ${diagram()}
     <div class="stamp">
       <ul class="project-stats" aria-label="Standard at a glance">
-        <li><a href="./contributors/"><b>${contributorCount}</b> <span>contributors</span></a></li>
+        <li><a href="./contributors/"><b>${people.length}</b> <span>contributors</span></a></li>
         <li><a href="${checklist.url}" ${external}><b>${checklist.requirements}</b> <span>requirements</span></a></li>
         <li><a href="./standard/#domains"><b>6</b> <span>domains</span></a></li>
         <li>v1.0 target <time datetime="2027-02-01">Feb 1, 2027</time></li>
@@ -76,7 +77,13 @@ export function home(contributorCount){
     </div>
   </section>
   <section class="manual-section" id="get-involved">
-    ${chapter(4,'Review the draft')}
+    <div>
+      ${chapter(4,'Review the draft')}
+      <a class="meet" href="./contributors/">
+        <span class="faces">${board.map(p=>`<img class="portrait" src="./${escape(p.portrait)}" width="44" height="44" alt="" loading="lazy" decoding="async">`).join('')}</span>
+        <span class="inline">Meet the contributors ${arrow('right')}</span>
+      </a>
+    </div>
     <div class="ruled-links">
       ${linkOut(draft,'<span data-review-label="Comment on the v1.0 draft">Read the v1.0 draft</span>')}
       ${linkOut(join,'<span id="founding-contributors">Apply as a founding contributor <small>Individuals · Google sign-in required</small></span>')}

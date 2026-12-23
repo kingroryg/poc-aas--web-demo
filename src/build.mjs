@@ -10,7 +10,7 @@ function writePage(id,content){
 }
 const people = JSON.parse(readFileSync('data/contributors.json','utf8'))
 cpSync('public','dist',{recursive:true})
-writePage('overview',home(people.length))
+writePage('overview',home(people))
 writePage('standard',standard())
 writePage('contributors',contributors(people))
 writePage('faq',faq())
