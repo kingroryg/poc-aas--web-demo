@@ -1,6 +1,6 @@
 import { timeline } from './timeline.mjs'
 import { definitions, terminal, recorder, printer } from './figure.mjs'
-import { chapter, arrow, linkOut, draft, join, society, reviewDeadline } from './layout.mjs'
+import { chapter, arrow, checklist, external, linkOut, draft, join, society, reviewDeadline } from './layout.mjs'
 
 const stages = [
   [terminal,'Agent activity'],
@@ -29,7 +29,7 @@ const talk = (start,speaker,title) => linkOut(
      <path d="M13 10l9 6-9 6z" fill="currentColor"/>
    </svg><span>${title}<small>${speaker}</small></span>`, 'talk')
 
-export function home(){
+export function home(contributorCount){
   return `<div class="intro">
     <h1>Can you verify what <em>your AI agent did?</em></h1>
     <p>Proof-of-Control is an open standard for checking whether AI agents stayed within their limits.</p>
@@ -37,6 +37,12 @@ export function home(){
     ${reviewDeadline}
   </div>
   ${diagram()}
+  <ul class="project-stats" aria-label="Standard at a glance">
+    <li><a href="./contributors/"><b>${contributorCount}</b> <span>contributors</span></a></li>
+    <li><a href="${checklist.url}" ${external}><b>${checklist.requirements}</b> <span>requirements</span></a></li>
+    <li><a href="./standard/#domains"><b>6</b> <span>domains</span></a></li>
+    <li><time datetime="2027-02-01">Feb 1, 2027</time> <span>target for version 1.0</span></li>
+  </ul>
   <section class="manual-section" id="protocol">
     ${chapter(1,'How it works')}
     <div class="section-copy">

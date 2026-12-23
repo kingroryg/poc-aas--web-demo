@@ -90,6 +90,28 @@ test('keyboard menu, static diagram labels and direct How it works link',async()
   assert.ok(await page.locator('#nav').isHidden())
 })
 
+test('homepage figures match the directory, audit checklist and six domains',async()=>{
+  await visit('contributors/')
+  const people=await page.locator('.directory-group li').count()
+  await visit('standard/')
+  const domains=await page.locator('#domains .requirements a').count()
+  const checklist=page.getByRole('link',{name:/Audit checklist/})
+  const checklistURL=await checklist.getAttribute('href')
+  assert.match(await checklist.textContent(),/127 requirements/)
+  await visit()
+  const stats=page.locator('.flow + .project-stats')
+  assert.deepEqual(await stats.locator('b').allTextContents(),[String(people),'127',String(domains)])
+  assert.deepEqual(await stats.locator('a').evaluateAll(links=>links.map(link=>link.href)),[
+    url+'contributors/',checklistURL,url+'standard/#domains'
+  ])
+  assert.equal(await stats.locator('time').getAttribute('datetime'),'2027-02-01')
+  for(const width of [1440,721,720,390,320]){
+    await page.setViewportSize({width,height:900})
+    const rows=await stats.locator('li').evaluateAll(items=>new Set(items.map(el=>el.offsetTop)).size)
+    assert.equal(rows,width>720?1:2)
+  }
+})
+
 test('How it works fits in two lines without a separate sample record or controls',async()=>{
   await visit()
   assert.equal(await page.locator('.record, .choices, #tamper, [data-action]').count(),0)

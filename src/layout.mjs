@@ -3,6 +3,7 @@ export const draft = 'https://docs.google.com/document/d/1EiiGDwLXvMxoSHp3Ru56Ah
 export const society = 'https://advancedaisociety.org'
 export const join = 'https://forms.gle/3tqcGHQyLi3d5bzv5'
 export const repo = file => github+'/blob/master/'+file
+export const checklist = {url:repo('0.1/en/0x94-Appendix-E_Audit-Checklist.md'),requirements:127}
 export const reviewDeadline = '<small class="review-note" hidden>Comments close <time datetime="2026-12-31">December 31, 2026</time></small>'
 export const external = 'target="_blank" rel="noopener noreferrer"'
 export const arrow = (way='up-right') => `<svg viewBox="0 0 24 24" class="arrow ${way}" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12H20M12 4L20 12 12 20"/></svg>`

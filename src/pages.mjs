@@ -1,7 +1,6 @@
 import {readFileSync} from 'node:fs'
-import {arrow, chapter, draft, github, join, linkOut, repo, society, external, reviewDeadline} from './layout.mjs'
+import {arrow, chapter, checklist, draft, github, join, linkOut, repo, society, external, reviewDeadline} from './layout.mjs'
 
-const people = JSON.parse(readFileSync('data/contributors.json','utf8'))
 const voices = JSON.parse(readFileSync('data/perspectives.json','utf8'))
 const sections = JSON.parse(readFileSync('data/standard.json','utf8'))
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -50,7 +49,7 @@ export function standard() {
         <div class="ruled-links">
         ${linkOut(repo('impl/README.md'),'Reference implementations')}
         ${linkOut(repo('schema/README.md'),'Evidence schemas')}
-        ${linkOut(repo('0.1/en/0x94-Appendix-E_Audit-Checklist.md'),'Audit checklist · v0.1 · 127 requirements')}
+        ${linkOut(checklist.url,`Audit checklist · v0.1 · ${checklist.requirements} requirements`)}
         ${linkOut(repo('mappings/README.md'),'Mappings to other standards')}
         ${linkOut(repo('paper/README.md'),'Research and experiments')}
         </div>
@@ -102,7 +101,7 @@ function perspectives(){
   </section>`
 }
 
-export function contributors(){
+export function contributors(people){
   const groups = [...new Set(people.map(p=>p.group))]
   return `<div class="page-intro">
       <h1><em>Contributors</em></h1>
