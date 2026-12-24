@@ -1,7 +1,7 @@
 [
   {
     "name": "Noah Ringler",
-    "role": "Former AI Policy Lead, U.S. Department of Homeland Security",
+    "role": "Former AI Policy Lead, U.S. Department of Homeland Security; Senior Advisor, Advanced AI Society",
     "url": "https://www.linkedin.com/in/noahringler/",
     "portrait": "noah-ringler",
     "excerpt": "No security team or auditor should have to take an AI agent’s word for its own actions after the fact."
@@ -22,7 +22,7 @@
   },
   {
     "name": "J. Christopher Giancarlo",
-    "role": "Former Chairman, U.S. Commodity Futures Trading Commission",
+    "role": "Former Chairman, U.S. Commodity Futures Trading Commission; Senior Advisor, Advanced AI Society",
     "url": "https://www.linkedin.com/in/j-christopher-giancarlo-77257111/",
     "portrait": "chris-giancarlo",
     "excerpt": "Financial markets and regulatory frameworks rely upon trust that is firmly grounded in verifiable, audit-ready evidence."
@@ -36,7 +36,7 @@
   },
   {
     "name": "Bruce Schneier",
-    "role": "Cryptographer and technical advisor, Proof-of-Control",
+    "role": "Cryptographer, Technical Advisor and Distinguished Review Board member, Proof-of-Control",
     "url": "https://www.schneier.com/",
     "portrait": "bruce-schneier",
     "excerpt": "As AI agents become more powerful and ubiquitous, knowing who they belong to -- and what they are authorized to do -- will be critical."
