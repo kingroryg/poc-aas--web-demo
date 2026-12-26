@@ -526,6 +526,34 @@ test('the official FAQ rejects empty, out-of-order and truncated releases',()=>{
   assert.throws(()=>parseFAQ('## 1 · First?\nText'),/Incomplete/)
 })
 
+test('only the FAQ embeds JSON-LD, with every visible question and complete answer in order',async t=>{
+  const visitor=await browser.newPage({javaScriptEnabled:false})
+  t.after(()=>visitor.close())
+  const selector='script[type="application/ld+json"]'
+  for(const route of routes){
+    await visitor.goto(url+route)
+    assert.equal(await visitor.locator(selector).count(),route==='faq/'?1:0)
+    if(route!=='faq/') continue
+    const data=JSON.parse(await visitor.locator('head '+selector).textContent())
+    assert.equal(data['@context'],'https://schema.org')
+    assert.equal(data['@type'],'FAQPage')
+    const entries=await visitor.locator('.questions details').evaluateAll(rows=>rows.map(row=>({
+      question:row.querySelector('summary').textContent,
+      answer:row.querySelector('.answer').textContent
+    })))
+    assert.ok(entries.length>=18)
+    assert.equal(data.mainEntity.length,entries.length)
+    const normalize=text=>text.replace(/\s+/g,' ').trim()
+    for(const [index,entry] of entries.entries()){
+      const item=data.mainEntity[index]
+      assert.equal(item['@type'],'Question')
+      assert.equal(item.name,entry.question)
+      assert.equal(item.acceptedAnswer['@type'],'Answer')
+      assert.equal(normalize(item.acceptedAnswer.text),normalize(entry.answer),entry.question)
+    }
+  }
+})
+
 test('official questions, diagrams, tables and links work at phone and desktop widths',async()=>{
   await visit('faq/')
   const entries=page.locator('.questions details')

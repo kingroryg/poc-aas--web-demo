@@ -3,9 +3,22 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { buildTarget, discoveryFiles } from '../src/discovery.mjs'
 import { layout } from '../src/layout.mjs'
+import { renderFAQ } from '../src/faq.mjs'
 
 const pages={overview:'',standard:'standard/',contributors:'contributors/',faq:'faq/'}
 const files=['sitemap.xml','robots.txt','llms.txt']
+
+test('FAQ JSON-LD preserves literal code, quotes and link text in a single script',()=>{
+  const question='Can a record contain "</script>"?'
+  const answer='**Yes.** See [the example](example.md) with `</script>` &amp; `<sample>`.'
+  const {content,structuredData}=renderFAQ([{number:1,question,answer}])
+  const html=layout('faq',content,{...buildTarget([]),pageURL:'https://example.org/faq/',structuredData})
+  const block=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]
+  assert.ok(!block.includes('<'))
+  const [item]=JSON.parse(block).mainEntity
+  assert.equal(item.name,question)
+  assert.equal(item.acceptedAnswer.text,'Yes. See the example with </script> & <sample>.')
+})
 
 test('Pages defaults to a public demo with noindex in the initial HTML',()=>{
   const demo=buildTarget([])

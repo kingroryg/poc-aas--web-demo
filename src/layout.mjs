@@ -28,11 +28,15 @@ const meta = {
   faq:['Frequently asked questions | Proof-of-Control','Read the official answers about what Proof-of-Control verifies, how it works with existing controls, and how to contribute.'],
 }
 
-export function layout(page,content,{baseURL,pageURL,launch}) {
+export function layout(page,content,{baseURL,pageURL,launch,structuredData}) {
   const home = page==='overview'
   const root = home ? './' : '../'
   const [title,description] = meta[page].map(escape)
   const shareImage = new URL(shareFile,baseURL).href
+  // Keep literal angle brackets in source text from closing the script tag.
+  const jsonLD = structuredData
+    ? `<script type="application/ld+json">${JSON.stringify(structuredData).replaceAll('<','\\u003c')}</script>\n`
+    : ''
   const mark = root+'mark.svg?v=2'
   const brand = `<a class="brand" href="${root}"><img src="${mark}" width="84" height="80" alt="">Proof-of-Control</a>`
   const links = [['overview','Overview',root],['protocol','How it works',home?'#protocol':root+'#protocol'],['standard','Standard',root+'standard/'],['contributors','Contributors',root+'contributors/'],['faq','FAQ',root+'faq/']]
@@ -77,7 +81,7 @@ ${launch?'':'<meta name="robots" content="noindex">'}
 ${home?`<script src="./${animation}" defer></script>`:''}
 ${page==='contributors'?'<script src="../voices.js" defer></script>':''}
 <script src="${root}app.js" defer></script>
-</head>
+${jsonLD}</head>
 <body class="${page}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header wrap">

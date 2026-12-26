@@ -30,6 +30,8 @@ This builds a separate `dist-launch/` directory locally. It omits the demo's `no
 
 Every build fetches the [official Markdown](https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/docs/faq.md) and its light and dark diagrams. `src/faq.mjs` renders the numbered questions and answers with Markdown-it, preserves their order, groups them under four headings, and resolves repository links on GitHub. The original site's tier links go to the same chapter as the Standard page. The published FAQ works without JavaScript.
 
+The FAQ page also embeds a [Schema.org FAQPage](https://schema.org/FAQPage) as JSON-LD in its HTML head. The same parsed Markdown supplies the visible answers and their plain text, including links’ labels, tables and code. The tests compare every question and answer against the page.
+
 If the source is unavailable after three attempts, a question is missing or the diagram format is unrecognized, check the upstream file and rerun the Pages workflow. A failed build leaves the previous deployment in place. To refresh after an upstream change, run the workflow manually or push to `main`.
 
 ## Edit

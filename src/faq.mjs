@@ -74,6 +74,20 @@ function responsiveTables(md){
   md.renderer.rules.td_close=()=>'</span></td>\n'
 }
 
+// Read the same parsed blocks used for the page, including table cells,
+// link labels and code. Diagrams have no visible text in the answer.
+function answerText(tokens){
+  return tokens.map(token=>{
+    if(token.type==='fence' || token.type==='code_block') return token.content.trimEnd()
+    if(token.type!=='inline') return ''
+    return token.children.map(part=>{
+      if(part.type==='softbreak' || part.type==='hardbreak') return ' '
+      if(part.type==='image') return ''
+      return part.content
+    }).join('')
+  }).filter(Boolean).join(' ')
+}
+
 export function renderFAQ(entries,tierURL){
   const md=new MarkdownIt()
   responsiveTables(md)
@@ -100,9 +114,17 @@ export function renderFAQ(entries,tierURL){
     return `<a href="${escape(url.href)}" ${external}>`
   }
   const sections=[]
+  const structuredData={'@context':'https://schema.org','@type':'FAQPage',mainEntity:[]}
   for(const {number,question,answer} of entries){
     if(groups.has(number)) sections.push({title:groups.get(number),items:[]})
-    const html=md.render(preparePictures(answer,darkSources),{number})
+    const env={number}
+    const tokens=md.parse(preparePictures(answer,darkSources),env)
+    const html=md.renderer.render(tokens,md.options,env)
+    structuredData.mainEntity.push({
+      '@type':'Question',
+      name:question,
+      acceptedAnswer:{'@type':'Answer',text:answerText(tokens)}
+    })
     sections.at(-1).items.push(`<details>
         <summary id="question-${number}">${escape(question)}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 10H20"/><path d="M10 0V20"/></svg></summary>
         <div class="answer">${html}</div>
@@ -115,17 +137,17 @@ export function renderFAQ(entries,tierURL){
     <div class="more">${linkOut(documentURL,'Official FAQ on GitHub','inline')}
       <small>© Advanced AI Society and the Proof-of-Control contributors. <a href="Apache-2.0.txt" ${external}>Apache 2.0</a><br>Layout and links adapted for this site.</small>
     </div>`
-  return {content,images}
+  return {content,images,structuredData}
 }
 
 export async function buildFAQ(tierURL,output){
   const entries=parseFAQ(await download(sourceURL))
-  const {content,images}=renderFAQ(entries,tierURL)
+  const {content,images,structuredData}=renderFAQ(entries,tierURL)
   await Promise.all(Array.from(images,async ([name,url])=>{
     const svg=await download(url)
     if(!svg.includes('<svg ') || !svg.includes('</svg>')) throw new Error('Invalid diagram '+name)
     writeFileSync(output+'/'+name,svg)
   }))
   console.log('Loaded '+entries.length+' questions from '+documentURL)
-  return content
+  return {content,structuredData}
 }
