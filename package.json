@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node src/build.mjs",
+    "build:launch": "node src/build.mjs --launch",
     "dev": "node src/dev.mjs",
     "preview": "vite dist --host 127.0.0.1",
     "test": "node src/build.mjs && node --test"

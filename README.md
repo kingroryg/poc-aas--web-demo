@@ -10,11 +10,21 @@ Run `npm test` with Chrome installed. To use another Chromium executable, set `C
 
 ## Build and deploy
 
-The [GitHub Pages site](https://smunshi.net/poc-aas--web-demo/) rebuilds on pushes to `main` via `.github/workflows/pages.yml`. The workflow publishes only `dist/`.
+The [GitHub Pages demo](https://smunshi.net/poc-aas--web-demo/) rebuilds on pushes to `main` via `.github/workflows/pages.yml`. The workflow publishes only `dist/`. The default build puts a `noindex` tag in the HTML of every page. Anyone with the link can still view the demo.
 
-The build versions the stylesheet, homepage animation and share image URLs by file content. All four pages include Open Graph and X card tags in the initial HTML. Each uses its page title and description with the shared 1200 × 630 flight recorder illustration in `public/proof-of-control.png`. If the site moves, update `siteURL` in `src/layout.mjs` to the new HTTPS address, including the deployment path and trailing slash.
+The build versions the stylesheet, homepage animation and share image URLs by file content. All four pages include Open Graph and X card tags in the initial HTML. Each uses its page title and description with the shared 1200 × 630 flight recorder illustration in `public/proof-of-control.png`. The demo address lives in `src/discovery.mjs`.
 
 Run `npm ci` and `npm run build`, then serve the contents of `dist/` over HTTPS. The build needs access to GitHub for the official FAQ. Use a static host that serves each directory’s `index.html`. Links are relative so the site can live at the root or under `/poc-aas--web-demo/`. The deployed site needs no server-side application. Use `npm run preview` to check an existing build.
+
+## Launch build
+
+When the launch domain is confirmed, replace the example address with its HTTPS root.
+
+```sh
+npm run build:launch -- https://proof-of-control.example/
+```
+
+This builds a separate `dist-launch/` directory locally. It omits the demo's `noindex` tag, updates the sharing URLs and generates `sitemap.xml`, `robots.txt` and `llms.txt`. Serve that directory at the domain root so crawlers can find `/robots.txt`. The command does not deploy or change the GitHub Pages demo.
 
 ## Official FAQ
 

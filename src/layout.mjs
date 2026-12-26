@@ -4,8 +4,7 @@ import { readFileSync } from 'node:fs'
 const versioned = file => file+'?v='+hash('sha256',readFileSync('public/'+file)).slice(0,12)
 const stylesheet = versioned('style.css')
 const animation = versioned('flow.js')
-const siteURL = 'https://smunshi.net/poc-aas--web-demo/'
-const shareImage = new URL(versioned('proof-of-control.png'),siteURL).href
+const shareFile = versioned('proof-of-control.png')
 const shareAlt = 'Proof-of-Control. Can you verify what your AI agent did? An exploded view of a flight recorder.'
 
 export const github = 'https://github.com/LFDT-ProofOfControl/ov-poc-standard'
@@ -29,11 +28,11 @@ const meta = {
   faq:['Frequently asked questions | Proof-of-Control','Read the official answers about what Proof-of-Control verifies, how it works with existing controls, and how to contribute.'],
 }
 
-export function layout(page,content) {
+export function layout(page,content,{baseURL,pageURL,launch}) {
   const home = page==='overview'
   const root = home ? './' : '../'
   const [title,description] = meta[page].map(escape)
-  const pageURL = new URL(home?'':page+'/',siteURL).href
+  const shareImage = new URL(shareFile,baseURL).href
   const mark = root+'mark.svg?v=2'
   const brand = `<a class="brand" href="${root}"><img src="${mark}" width="84" height="80" alt="">Proof-of-Control</a>`
   const links = [['overview','Overview',root],['protocol','How it works',home?'#protocol':root+'#protocol'],['standard','Standard',root+'standard/'],['contributors','Contributors',root+'contributors/'],['faq','FAQ',root+'faq/']]
@@ -47,6 +46,7 @@ export function layout(page,content) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
+${launch?'':'<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Proof-of-Control">
 <meta property="og:url" content="${pageURL}">

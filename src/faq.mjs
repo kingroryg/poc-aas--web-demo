@@ -118,13 +118,13 @@ export function renderFAQ(entries,tierURL){
   return {content,images}
 }
 
-export async function buildFAQ(tierURL){
+export async function buildFAQ(tierURL,output){
   const entries=parseFAQ(await download(sourceURL))
   const {content,images}=renderFAQ(entries,tierURL)
   await Promise.all(Array.from(images,async ([name,url])=>{
     const svg=await download(url)
     if(!svg.includes('<svg ') || !svg.includes('</svg>')) throw new Error('Invalid diagram '+name)
-    writeFileSync('dist/faq/'+name,svg)
+    writeFileSync(output+'/'+name,svg)
   }))
   console.log('Loaded '+entries.length+' questions from '+documentURL)
   return content
