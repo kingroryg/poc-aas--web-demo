@@ -65,6 +65,42 @@ test('all internal links and fragments resolve, and page headings fit',async()=>
   }
 })
 
+test('each page has its own static share tags and the same large flight recorder image',async t=>{
+  const visitor=await browser.newPage({javaScriptEnabled:false})
+  t.after(()=>visitor.close())
+  const site='https://smunshi.net/poc-aas--web-demo/'
+  const png=readFileSync('dist/proof-of-control.png')
+  const image=site+'proof-of-control.png?v='+hash('sha256',png).slice(0,12)
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630])
+  const titles=new Set(), descriptions=new Set()
+  for(const route of routes){
+    await visitor.goto(url+route)
+    const title=await visitor.title()
+    const description=await visitor.locator('meta[name="description"]').getAttribute('content')
+    titles.add(title)
+    descriptions.add(description)
+    const og=key=>visitor.locator('head meta[property="og:'+key+'"]').getAttribute('content')
+    const card=key=>visitor.locator('head meta[name="twitter:'+key+'"]').getAttribute('content')
+    assert.equal(await og('url'),site+route)
+    assert.equal(await og('type'),'website')
+    assert.equal(await og('site_name'),'Proof-of-Control')
+    assert.equal(await card('card'),'summary_large_image')
+    assert.equal(await og('image:type'),'image/png')
+    assert.equal(await og('image:width'),'1200')
+    assert.equal(await og('image:height'),'630')
+    const alt=await og('image:alt')
+    assert.match(alt,/flight recorder/)
+    for(const get of [og,card]){
+      assert.equal(await get('title'),title)
+      assert.equal(await get('description'),description)
+      assert.equal(await get('image'),image)
+      assert.equal(await get('image:alt'),alt)
+    }
+  }
+  assert.equal(titles.size,routes.length)
+  assert.equal(descriptions.size,routes.length)
+})
+
 test('each page requests the stylesheet version shipped in this build',async()=>{
   const version=hash('sha256',readFileSync('dist/style.css')).slice(0,12)
   for(const route of routes){

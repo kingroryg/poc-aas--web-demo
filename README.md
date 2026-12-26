@@ -12,7 +12,7 @@ Run `npm test` with Chrome installed. To use another Chromium executable, set `C
 
 The [GitHub Pages site](https://smunshi.net/poc-aas--web-demo/) rebuilds on pushes to `main` via `.github/workflows/pages.yml`. The workflow publishes only `dist/`.
 
-The build versions the stylesheet and homepage animation URLs by file content so browsers fetch updates to `public/style.css` and `public/flow.js`.
+The build versions the stylesheet, homepage animation and share image URLs by file content. All four pages include Open Graph and X card tags in the initial HTML. Each uses its page title and description with the shared 1200 × 630 flight recorder illustration in `public/proof-of-control.png`. If the site moves, update `siteURL` in `src/layout.mjs` to the new HTTPS address, including the deployment path and trailing slash.
 
 Run `npm ci` and `npm run build`, then serve the contents of `dist/` over HTTPS. The build needs access to GitHub for the official FAQ. Use a static host that serves each directory’s `index.html`. Links are relative so the site can live at the root or under `/poc-aas--web-demo/`. The deployed site needs no server-side application. Use `npm run preview` to check an existing build.
 

@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs'
 const versioned = file => file+'?v='+hash('sha256',readFileSync('public/'+file)).slice(0,12)
 const stylesheet = versioned('style.css')
 const animation = versioned('flow.js')
+const siteURL = 'https://smunshi.net/poc-aas--web-demo/'
+const shareImage = new URL(versioned('proof-of-control.png'),siteURL).href
+const shareAlt = 'Proof-of-Control. Can you verify what your AI agent did? An exploded view of a flight recorder.'
 
 export const github = 'https://github.com/LFDT-ProofOfControl/ov-poc-standard'
 export const draft = 'https://docs.google.com/document/d/1EiiGDwLXvMxoSHp3Ru56AhR2u9gNd-6Fjs_CKZ4kU-w/edit?tab=t.uxpkscqh0nij'
@@ -29,7 +32,8 @@ const meta = {
 export function layout(page,content) {
   const home = page==='overview'
   const root = home ? './' : '../'
-  const [title,description] = meta[page]
+  const [title,description] = meta[page].map(escape)
+  const pageURL = new URL(home?'':page+'/',siteURL).href
   const mark = root+'mark.svg?v=2'
   const brand = `<a class="brand" href="${root}"><img src="${mark}" width="84" height="80" alt="">Proof-of-Control</a>`
   const links = [['overview','Overview',root],['protocol','How it works',home?'#protocol':root+'#protocol'],['standard','Standard',root+'standard/'],['contributors','Contributors',root+'contributors/'],['faq','FAQ',root+'faq/']]
@@ -43,6 +47,21 @@ export function layout(page,content) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Proof-of-Control">
+<meta property="og:url" content="${pageURL}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${shareImage}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${shareAlt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${shareImage}">
+<meta name="twitter:image:alt" content="${shareAlt}">
 <meta name="theme-color" content="#F0EDEA">
 <link rel="icon" type="image/svg+xml" sizes="any" href="${mark}">
 <link rel="preload" href="${root}fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
