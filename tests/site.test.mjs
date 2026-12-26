@@ -648,6 +648,31 @@ test('the directory preserves the CSV groups, order, roles and profile links',as
   assert.deepEqual(await groups.last().locator('li:nth-child(n+8):nth-child(-n+9) strong').allTextContents(),['Zorie Barber','Danielle Beaulieu'])
 })
 
+test('directory links identify their destination with a named icon beside the arrow',async()=>{
+  await visit('contributors/')
+  const directory=page.locator('#directory')
+  for(const [name,type] of [['Ken Huang','LinkedIn'],['Bruce Schneier','Website'],['Sheera Sabur','X']]){
+    const link=directory.getByRole('link',{name:new RegExp(name+'.*'+type+'$')})
+    assert.equal(await link.getByRole('img',{name:type}).count(),1)
+  }
+  const icons=directory.locator('.directory-group a .profile-link')
+  assert.equal(await icons.count(),169)
+  for(const width of [1280,390,320]){
+    await page.setViewportSize({width,height:900})
+    const invalid=await icons.evaluateAll(nodes=>nodes.filter(el=>{
+      const link=el.closest('a')
+      const expected=link.hostname==='www.linkedin.com'?'LinkedIn':link.hostname==='x.com'?'X':'Website'
+      const icon=el.querySelector('svg[role="img"]')
+      const arrow=el.querySelector('.arrow')
+      return el.title!==expected || el.innerText.trim() || icon.getAttribute('aria-label')!==expected ||
+        icon.querySelector('use').getAttribute('href')!=='#profile-'+expected || icon.getBBox().width<20 ||
+        icon.getBoundingClientRect().right>arrow.getBoundingClientRect().left ||
+        arrow.getBoundingClientRect().right>innerWidth
+    }).map(el=>el.closest('a').href))
+    assert.deepEqual(invalid,[],'Profile icons at '+width+'px')
+  }
+})
+
 test('the directory uses local portraits and plain circles for the two empty photo fields',async()=>{
   await visit('contributors/',390)
   const placeholders=page.locator('.directory-group a > .portrait[aria-hidden=true]:first-child')

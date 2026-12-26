@@ -105,11 +105,21 @@ function perspectives(){
   </section>`
 }
 
-function contributor({portrait,name,role,url}){
+const profileIcons = {
+  LinkedIn:'<path fill="currentColor" fill-rule="evenodd" d="M2 0h20a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2ZM3.4 5.5a2.1 2.1 0 1 0 4.2 0 2.1 2.1 0 1 0-4.2 0ZM3.7 9h3.6v11.5H3.7ZM9.5 9H13v1.6c.6-1.1 1.9-1.9 3.6-1.9 3.4 0 4.2 2.2 4.2 5.3v6.5h-3.6v-5.8c0-1.4 0-3-1.9-3s-2.2 1.4-2.2 2.9v5.9H9.5Z"/>',
+  X:'<path fill="currentColor" fill-rule="evenodd" d="M1 1h6.8l5.8 7.8L20.4 1H23l-8.2 9.4L24 23h-6.8l-6.4-8.7L3.2 23H.6l9-10.3L1 1Zm3.6 1.8L18.1 21h2.3L6.9 2.8Z"/>',
+  Website:'<g fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="11"/><ellipse cx="12" cy="12" rx="4.5" ry="11"/><path d="M1 12h22"/></g>'
+}
+
+function contributor({portrait,name,role,url,linkType}){
+  if(!Object.hasOwn(profileIcons,linkType)) throw new Error('Unknown profile link type for '+name)
   const photo=portrait
     ? `<img class="portrait" src="../${escape(portrait)}" width="48" height="48" alt="" loading="lazy" decoding="async">`
     : '<div class="portrait" aria-hidden="true"></div>'
-  return `<li><a href="${escape(url)}" ${external}>${photo}<strong>${escape(name)}</strong> <span>${escape(role)}</span>${arrow()}</a></li>`
+  const destination=`<div class="profile-link" title="${linkType}">
+    <svg role="img" aria-label="${linkType}" viewBox="0 0 24 24"><use href="#profile-${linkType}"/></svg>${arrow()}
+  </div>`
+  return `<li><a href="${escape(url)}" ${external}>${photo}<strong>${escape(name)}</strong> <span>${escape(role)}</span>${destination}</a></li>`
 }
 
 export function contributors(people){
@@ -122,6 +132,9 @@ export function contributors(people){
     </div>
     ${perspectives()}
     <section id="directory" class="directory" aria-label="Contributor directory">
+      <svg width="0" height="0" aria-hidden="true"><defs>
+        ${Object.entries(profileIcons).map(([type,icon])=>`<g id="profile-${type}">${icon}</g>`).join('')}
+      </defs></svg>
       <div class="directory-tools">
         <label class="search">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
