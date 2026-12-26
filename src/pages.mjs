@@ -105,6 +105,13 @@ function perspectives(){
   </section>`
 }
 
+function contributor({portrait,name,role,url}){
+  const photo=portrait
+    ? `<img class="portrait" src="../${escape(portrait)}" width="48" height="48" alt="" loading="lazy" decoding="async">`
+    : '<div class="portrait" aria-hidden="true"></div>'
+  return `<li><a href="${escape(url)}" ${external}>${photo}<strong>${escape(name)}</strong> <span>${escape(role)}</span>${arrow()}</a></li>`
+}
+
 export function contributors(people){
   const groups = [...new Set(people.map(p=>p.group))]
   return `<div class="page-intro">
@@ -130,8 +137,8 @@ export function contributors(people){
       </details>
       <div class="no-results" hidden><p>No matches.</p><button class="text-button">Clear filters</button></div>
       ${groups.map((name,i)=>`<section class="manual-section directory-group" data-group="${i}">
-        ${chapter(i+1,name)}
-        <ul>${people.filter(p=>p.group===name).map(p=>`<li><a href="${escape(p.url)}" ${external}><img class="portrait" src="../${escape(p.portrait)}" width="48" height="48" alt="" loading="lazy" decoding="async"><strong>${escape(p.name)}</strong> <span>${escape(p.role)}</span>${arrow()}</a></li>`).join('')}</ul>
+        ${chapter(i+1,escape(name))}
+        <ul>${people.filter(p=>p.group===name).map(contributor).join('')}</ul>
       </section>`).join('')}
     </section>`
 }

@@ -634,15 +634,33 @@ test('the header logo links home, GitHub is icon-only and every footer credits b
   }
 })
 
-test('each contributor has a distinct, locally served photo before their name',async()=>{
+test('the directory preserves the CSV groups, order, roles and profile links',async()=>{
+  await visit('contributors/')
+  const groups=page.locator('.directory-group')
+  assert.deepEqual(await groups.evaluateAll(sections=>sections.map(s=>[
+    s.querySelector('h2').lastChild.textContent,s.querySelectorAll('li').length
+  ])),[['Co-chairs',2],['Distinguished Review Board',6],['Leadership Team',17],['Founding Contributors',144]])
+  assert.equal(await page.locator('#count').textContent(),'169 people')
+  const links=groups.locator('li a')
+  assert.ok(await links.evaluateAll(rows=>rows.every(a=>a.target==='_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer'))))
+  assert.equal(await links.filter({hasText:'Joel Hillier'}).locator('span').textContent(),'CEO and Founder, Certisyn')
+  assert.equal(await links.filter({hasText:'Sam Nathans'}).getAttribute('href'),'https://www.linkedin.com/in/shnathans')
+  assert.deepEqual(await groups.last().locator('li:nth-child(n+8):nth-child(-n+9) strong').allTextContents(),['Zorie Barber','Danielle Beaulieu'])
+})
+
+test('the directory uses local portraits and plain circles for the two empty photo fields',async()=>{
   await visit('contributors/',390)
+  const placeholders=page.locator('.directory-group a > .portrait[aria-hidden=true]:first-child')
+  assert.deepEqual(await placeholders.evaluateAll(nodes=>nodes.map(el=>el.nextElementSibling.textContent)),['Zorie Barber','Jeremie Miller'])
+  assert.ok(await placeholders.evaluateAll(nodes=>nodes.every(el=>el.offsetWidth>0 && el.offsetWidth===el.offsetHeight && getComputedStyle(el).borderRadius==='50%')))
   const photos=await page.locator('.directory-group li a > img.portrait:first-child').evaluateAll(
     images=>Promise.all(images.map(async img=>{
       img.loading='eager'
       await img.decode()
       return [img.src,img.naturalWidth,img.naturalHeight,getComputedStyle(img).borderRadius,img.nextElementSibling.tagName]
     })))
-  assert.equal(photos.length,await page.locator('.directory-group li').count())
+  assert.equal(photos.length,167)
+  assert.equal(photos.length+await placeholders.count(),await page.locator('.directory-group li').count())
   assert.equal(new Set(photos.map(row=>row[0])).size,photos.length)
   for(const [src,w,h,r,next] of photos) {
     assert.ok(src.startsWith(url+'portraits/'))

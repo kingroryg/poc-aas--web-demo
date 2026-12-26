@@ -1,8 +1,8 @@
 # Contributor directory
 
-The directory starts with the two co-chairs from the reviewer’s `proof-of-control-contributors.csv`. The other 136 entries follow the [Advanced AI Society project page](https://advancedaisociety.org/proof-of-control) as of December 20, 2026, preserving the order of the three original groups. Edit `contributors.json` and rebuild when membership changes.
+The directory, homepage contributor count and review board portraits come from `proof-of-control-contributors.csv`. The current file lists 169 people in four groups. Keep the original six columns, one entry per line, with members of each group together in display order. Enclose fields containing commas in double quotes. Rebuild after changing the CSV.
 
-The `portrait` field points to a local file under `public/portraits/`. The Society’s image optimizer supplied 96 × 96 WebP thumbnails from the two co-chair photo links in the CSV and the original directory’s `/headshots/proof-of-control/` images. Ken Huang’s directory thumbnail is `ken-huang-96.webp`. His testimonial uses the larger `ken-huang.webp`.
+The Society’s image optimizer supplied 96 × 96 WebP thumbnails for the 167 photo links. Store each thumbnail in `public/portraits/` under its source filename with a `.webp` extension. Ken Huang’s directory thumbnail is `ken-huang-96.webp`. His testimonial uses the larger `ken-huang.webp`. An empty photo field displays a plain circle. A photo link without a matching local file stops the build.
 
 `organizations.json` lists the selected affiliations in display order. The directory shows an organization only when its full name appears in a contributor’s role. Selecting one searches all groups, and visitors can then narrow the results by group or edit the search.
 
