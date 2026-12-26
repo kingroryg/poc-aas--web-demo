@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { AxeBuilder } from '@axe-core/playwright'
 import { createServer } from 'vite'
+import { parseFAQ } from '../src/faq.mjs'
 
 let server, browser, page, url
 const errors=[]
@@ -55,6 +56,10 @@ test('all internal links and fragments resolve, and page headings fit',async()=>
   }
   for (const href of links.filter(link=>link.startsWith(url))) {
     const [path,fragment]=href.split('#')
+    if(path.endsWith('.txt')){
+      assert.ok((await page.request.get(href)).ok(),href)
+      continue
+    }
     assert.ok(ids.has(path),href)
     if(fragment) assert.ok(ids.get(path).includes(fragment),href)
   }
@@ -319,7 +324,7 @@ test('the homepage review board links to the co-chairs and contributor directory
   await meet.press('Enter')
   await page.waitForURL(url+'contributors/')
   const intro=page.locator('.page-intro p')
-  assert.match(await intro.innerText(),/Ken Huang and Tricia Wang co-chair/)
+  assert.match(await intro.innerText(),/Tricia Wang and Ken Huang co-chair/)
   assert.deepEqual(await intro.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
     'https://advancedaisociety.org/about','https://advancedaisociety.org/lab'
   ])
@@ -451,8 +456,8 @@ test('co-chairs appear before the review board and can be filtered by group and 
   await page.locator('select').selectOption({label:'Co-chairs'})
   const shown=page.locator('.directory-group li:visible a')
   assert.deepEqual(await shown.evaluateAll(links=>links.map(a=>[a.querySelector('strong').textContent,a.href,a.target])),[
-    ['Ken Huang','https://www.linkedin.com/in/kenhuang8/','_blank'],
-    ['Tricia Wang','https://www.linkedin.com/in/triciawang/','_blank']
+    ['Tricia Wang','https://www.linkedin.com/in/triciawang/','_blank'],
+    ['Ken Huang','https://www.linkedin.com/in/kenhuang8/','_blank']
   ])
   assert.equal(await page.locator('#count').textContent(),'2 people')
   await page.getByRole('searchbox').fill('wang')
@@ -473,7 +478,55 @@ test('directory filters combine and reset, and FAQ disclosures open by keyboard'
   assert.equal(await entries.count(),total)
   await visit('faq/')
   await page.locator('summary').first().press('Enter')
-  assert.ok(await page.locator('details[open] a').isVisible())
+  assert.ok(await page.locator('details[open] a').first().isVisible())
+  await page.locator('summary').first().press('Space')
+  assert.equal(await page.locator('details[open]').count(),0)
+})
+
+test('the official FAQ rejects empty, out-of-order and truncated releases',()=>{
+  assert.throws(()=>parseFAQ(''),/Incomplete/)
+  assert.throws(()=>parseFAQ('## 2 · Second?\nText'),/Unexpected/)
+  assert.throws(()=>parseFAQ('## 1 · First?\n'),/Unexpected/)
+  assert.throws(()=>parseFAQ('## 1 · First?\nText'),/Incomplete/)
+})
+
+test('official questions, diagrams, tables and links work at phone and desktop widths',async()=>{
+  await visit('faq/')
+  const entries=page.locator('.questions details')
+  assert.ok(await entries.count()>=18)
+  assert.equal(await page.locator('details[open]').count(),0)
+  await entries.evaluateAll(items=>items.forEach(item=>item.open=true))
+  const answers=entries.locator('.answer')
+  assert.ok(await answers.evaluateAll(els=>els.every(el=>el.innerText.trim() && !el.innerText.includes('<picture>'))))
+  assert.equal(await answers.locator('table').count(),7)
+  const comparisons=answers.locator('table.comparison')
+  assert.equal(await comparisons.count(),3)
+  assert.ok(await comparisons.evaluateAll(tables=>tables.every(table=>
+    [...table.tBodies[0].rows].every(row=>[...row.cells].every((cell,i)=>
+      cell.dataset.label===table.tHead.rows[0].cells[i].textContent)))))
+  const links=await answers.locator('a').evaluateAll(els=>els.map(el=>el.getAttribute('href')))
+  assert.ok(links.every(href=>href.startsWith('https://')))
+  const root='https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/'
+  assert.ok(links.includes(root+'docs/why-verification-matters.md'))
+  assert.ok(links.includes(root+'impl/README.md#post-quantum-signing'))
+  assert.ok(links.includes(root+'0.1/en/0x10-C08-Verifiability-Tiers.md#the-four-tiers'))
+  const diagrams=answers.locator('picture img')
+  assert.equal(await diagrams.count(),2)
+  for(const colorScheme of ['dark','light']){
+    await page.emulateMedia({colorScheme})
+    await page.waitForFunction(scheme=>[...document.querySelectorAll('picture img')].every(img=>img.currentSrc.endsWith('-'+scheme+'.svg')),colorScheme)
+    const loaded=await diagrams.evaluateAll(images=>Promise.all(images.map(async img=>{
+      await img.decode()
+      return img.naturalWidth>0 && img.alt.length>0
+    })))
+    assert.ok(loaded.every(Boolean))
+  }
+  for(const width of [320,375,720,901,1440]){
+    await page.setViewportSize({width,height:960})
+    const bad=await page.evaluate(()=>[document.body,...document.querySelectorAll('.questions,.answer,summary,pre')]
+      .filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.tagName))
+    assert.deepEqual(bad,[],'FAQ overflow at '+width)
+  }
 })
 
 test('organization choices filter by full affiliation and work with group and text search',async()=>{
@@ -522,6 +575,7 @@ test('axe accessibility checks across the four pages',async()=>{
   for(const route of routes){
     await visit(route)
     if(route==='contributors/') await page.locator('.organizations summary').click()
+    if(route==='faq/') await page.locator('details').evaluateAll(items=>items.forEach(item=>item.open=true))
     const {violations}=await new AxeBuilder({page}).analyze()
     assert.deepEqual(violations.map(x=>[x.id,x.nodes[0].target]),[],route)
   }
@@ -965,6 +1019,7 @@ test('the loop suspends offscreen and continues through diagram clicks',async t=
       observer.observe(document.querySelector('.steps'))
     }),y)
   }
+  await scroll(0)
   await p.clock.runFor(2050)
   const pose=()=>p.locator('.traveler').getAttribute('transform')
   const matrix=await pose()

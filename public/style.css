@@ -313,8 +313,38 @@ summary::-webkit-details-marker {display:none}
 summary svg {width:.8em;flex:none;color:var(--link)}
 details[open] summary svg path+path {visibility:hidden}
 details[open] summary {color:var(--link)}
-details div {padding:0 1.5em 1.5em 0;max-width:36em;font-size:clamp(19px,1.5vw,24px);line-height:1.46}
-details .inline {font-size:.89em;display:inline-block;margin-top:.75em}
+.questions {min-width:0}
+.answer {padding-bottom:1.5em;max-width:38em;font-size:clamp(19px,1.5vw,24px);line-height:1.46;overflow-wrap:anywhere}
+.answer>*+* {margin-top:1em}
+.answer p,.answer ul,.answer ol {max-width:34em}
+.answer ul,.answer ol {margin-bottom:0;padding-left:1.2em}
+.answer li+li {margin-top:.55em}
+.answer strong,.answer th {font-weight:610}
+.answer a,.faq .more small a {text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--shade);color:var(--link)}
+.answer a:hover,.faq .more small a:hover {text-decoration-color:currentColor;color:var(--ink)}
+.answer code {font:.76em/1.6 var(--mono)}
+.answer pre {margin-bottom:0;padding:.85em;background:var(--pale);white-space:pre-wrap;line-height:1.2}
+.faq-table {font-size:max(16px,.89em);line-height:1.32;border-collapse:collapse;text-align:left;width:100%}
+.faq-table th,.faq-table td {padding:.68em .8em .68em 0;vertical-align:top;border-bottom:1px solid var(--hair)}
+.faq-table th {border-color:var(--line)}
+.faq-table :is(td,th):last-child {padding-right:0}
+.faq-table:not(.comparison) :first-child:is(td,th) {width:34%}
+@media (min-width:581px){
+  .faq-table.comparison :is(td,th):first-child {width:25%}
+}
+@media (max-width:580px){
+  .faq-table.comparison,.comparison tbody,.comparison tr {display:block}
+  .comparison thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .comparison tr {padding:.74em 0;border-block-start:1px solid var(--hair)}
+  .comparison tr:last-child {border-bottom:1px solid var(--hair)}
+  .faq-table.comparison td {display:grid;grid-template-columns:33% 1fr;gap:1em;border:0;padding:.25em 0}
+  .comparison td::before {content:attr(data-label) / "";color:var(--line);font-weight:550}
+  .faq-table:not(.comparison) :is(td,th) {padding-right:.35em}
+}
+.faq-diagram {display:block;position:relative;cursor:zoom-in}
+.faq-diagram img {width:100%;height:auto}
+.faq-diagram svg {position:absolute;right:.2em;top:.2em;width:1.2em;padding:.18em;background:var(--paper);border-radius:3px}
+.faq .more small {display:block;margin-top:1em;font:13px/1.6 var(--mono);color:var(--line)}
 .organizations {margin:6px 0 clamp(28px,3.2vw,54px)}
 .organizations summary {min-height:44px;width:fit-content;padding:8px 0;gap:.48em;font-size:clamp(18px,1.4vw,23px);color:var(--link)}
 .organizations summary:hover {background:none;text-decoration:underline;text-underline-offset:4px}

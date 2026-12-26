@@ -14,14 +14,20 @@ The [GitHub Pages site](https://smunshi.net/poc-aas--web-demo/) rebuilds on push
 
 The build versions the stylesheet and homepage animation URLs by file content so browsers fetch updates to `public/style.css` and `public/flow.js`.
 
-Run `npm run build` and serve the contents of `dist/` over HTTPS. The build itself uses only Node.js. Use a static host that serves each directory’s `index.html`. Links are relative so the site can live at the root or under `/poc-aas--web-demo/`. The deployed site needs no server-side application. Use `npm run preview` to check an existing build.
+Run `npm ci` and `npm run build`, then serve the contents of `dist/` over HTTPS. The build needs access to GitHub for the official FAQ. Use a static host that serves each directory’s `index.html`. Links are relative so the site can live at the root or under `/poc-aas--web-demo/`. The deployed site needs no server-side application. Use `npm run preview` to check an existing build.
+
+## Official FAQ
+
+Every build fetches the [official Markdown](https://github.com/LFDT-ProofOfControl/ov-poc-standard/blob/master/docs/faq.md) and its light and dark diagrams. `src/faq.mjs` renders the numbered questions and answers with Markdown-it, preserves their order, groups them under four headings, and resolves repository links on GitHub. The original site's tier links go to the same chapter as the Standard page. The published FAQ works without JavaScript.
+
+If the source is unavailable after three attempts, a question is missing or the diagram format is unrecognized, check the upstream file and rerun the Pages workflow. A failed build leaves the previous deployment in place. To refresh after an upstream change, run the workflow manually or push to `main`.
 
 ## Edit
 
 - `src/layout.mjs` contains shared navigation, page metadata, and official URLs.
 - `src/home.mjs` contains the overview, GitHub resources, [talk chapter links](https://advancedaisociety.org/proof-of-control#talks) and contribution links. The comment notice comes from `src/layout.mjs`. After December 31, 2026 in the visitor’s time zone, the invitation disappears and the draft stays available.
 - `src/timeline.mjs` renders the four stages and their illustrations, based on [How Proof-of-Control works](https://advancedaisociety.org/proof-of-control#how-it-works).
-- `src/pages.mjs` builds the standard, contributor directory and FAQ.
+- `src/pages.mjs` builds the standard and contributor directory.
 - `public/voices.js` rotates the six entries in `data/perspectives.json` on the Contributors page. Once a slide settles, it stays for two seconds plus 0.4 seconds per word, with a nine-second minimum. Readers can pause, step through with the arrow keys or swipe. Reduced motion starts paused and changes slides instantly.
 - `data/standard.json` maps the ten chapters to the [project repository](https://github.com/LFDT-ProofOfControl/ov-poc-standard). The [public working draft](https://docs.google.com/document/d/1EiiGDwLXvMxoSHp3Ru56AhR2u9gNd-6Fjs_CKZ4kU-w/edit?tab=t.uxpkscqh0nij) is v1.0. The repository still uses the `0.1/en` directory. Check chapter paths when the repository is updated.
 - Each build reads `data/proof-of-control-contributors.csv` for the directory, the homepage postage stamp and the six review board portraits under “Get involved”. The stamp uses one list of links at every screen size. The perforated edge comes from `public/postage.svg`. See [the directory notes](data/README.md). The official Google Forms application requires Google sign-in.
